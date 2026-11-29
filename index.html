@@ -635,11 +635,11 @@ b.addEventListener('click',()=>{set(!document.body.classList.contains('gb'));try
 </script>
 <script>
 (function(){const b=document.getElementById('gbt');if(!b)return;const k=document.createElement('span');k.className='tk';b.appendChild(k);
-const L=6.99,R=51.08;let d=null,skip=false;
+const L=6.99,R=51.08;let d=null,skip=false,st=0;
 b.addEventListener('pointerdown',e=>{const on=document.body.classList.contains('gb');d={x:e.clientX,w:b.getBoundingClientRect().width,p:on?R:L,m:0};try{b.setPointerCapture(e.pointerId)}catch(_){}},true);
 b.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;d.m=Math.max(d.m,Math.abs(dx));if(d.m>4){b.classList.add('drag');k.style.left=Math.max(L,Math.min(R,d.p+dx/d.w*100))+'%'}});
 const up=e=>{if(!d)return;const dd=d;d=null;b.classList.remove('drag');const cur=parseFloat(k.style.left);k.style.left='';
- if(dd.m>4){const want=cur>(L+R)/2,on=document.body.classList.contains('gb');skip=(want===on)}else skip=false};
+ if(dd.m>4){const want=cur>(L+R)/2,on=document.body.classList.contains('gb');if(want!==on){skip=false;b.click()}skip=true;clearTimeout(st);st=setTimeout(()=>{skip=false},400)}else skip=false};
 b.addEventListener('pointerup',up);b.addEventListener('pointercancel',e=>{up(e);skip=true});
 b.addEventListener('click',e=>{if(skip){skip=false;e.stopImmediatePropagation();e.preventDefault()}},true);
 })();
