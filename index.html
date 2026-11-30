@@ -190,6 +190,20 @@ body{--fw:min(100vw,62.5vh);--fw:min(100vw,62.5dvh);flex-direction:column;justif
 .lbp button:disabled{opacity:.5}
 #nmIn{display:block;width:70%;margin:0 auto 1.6cqw;font:500 3.2cqw/1.2 PixelF,system-ui,sans-serif;text-align:center;text-transform:uppercase;color:#14101f;background:#FFE45C;border:2px solid #14101f;border-radius:7px;padding:1cqw;outline:none;letter-spacing:.08em}
 #nmMsg{font:500 2cqw/1.4 PixelF,system-ui,sans-serif;color:#FF8A8A;min-height:1.4em;margin:-.6cqw 0 1cqw}
+</style><style>
+#nmWho{display:flex;justify-content:center;gap:1.4em;align-items:baseline;margin:.2cqw 0 2cqw;font:500 3.2cqw/1.2 PixelF,system-ui,sans-serif}
+#nmWho .nmN{color:#FFB35C}#nmWho .nmS{color:#FFE45C}
+#nmWho:empty{display:none}
+#nmIn[hidden]{display:none}
+#frIn{display:block;width:70%;margin:0 auto 1.6cqw;font:500 3.2cqw/1.2 PixelF,system-ui,sans-serif;text-align:center;text-transform:uppercase;color:#14101f;background:#FFE45C;border:2px solid #14101f;border-radius:7px;padding:1cqw;outline:none;letter-spacing:.08em}
+#frMsg{font:500 2cqw/1.4 PixelF,system-ui,sans-serif;color:#FF8A8A;min-height:1.4em;margin:-.6cqw 0 1cqw}
+#fr .lbp[hidden]{display:none}
+#frName{font:500 5cqw/1.15 PixelF,system-ui,sans-serif;color:#FFE45C;letter-spacing:.05em;animation:gopop .5s cubic-bezier(.2,1.4,.4,1)}
+#frB{padding:3.4cqw 3cqw}
+</style><style>
+#tagBtn{position:absolute;right:2.2%;top:3%;z-index:35;font:500 2.3cqw/1 PixelF,system-ui,sans-serif;color:#FFB35C;background:rgba(20,16,31,.78);border:2px solid #FFB35C;border-radius:8px;padding:1.1cqw 1.6cqw;cursor:pointer;min-height:0!important;box-shadow:0 2px 0 #14101f;letter-spacing:.05em;max-width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tagBtn[hidden]{display:none}
+#tagBtn:active{transform:translateY(1px)}
 </style></head>
 <body>
 
@@ -514,7 +528,7 @@ if(state!=='select')poton(P.x,P.y,1);g.restore();drawUfo();
 if(dg>0&&(dg>>3)%2===0){g.fillStyle=document.body.classList.contains('gb')?'rgba(255,255,255,.22)':'rgba(226,75,74,.22)';g.fillRect(0,0,VW,VH);{const im=RW(SPR.danger);if(im&&im.complete&&im.naturalWidth){const w=105,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,(VW-w)/2,(VH-h)/2,w,h)}}}
 if(rl>0){const u=1-rl/70,rx=-30+u*(VW+90);g.globalAlpha=Math.min(1,rl/25)*.8;for(let i=0;i<7;i++){g.fillStyle=PAL[i];g.fillRect(0,i*VH/7,Math.max(0,rx),VH/7+1)}g.globalAlpha=1;g.fillStyle='#F06FA6';g.fillRect(rx-14,0,28,VH);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(rx-8,0,6,VH);g.strokeStyle='#1b1b1b';g.lineWidth=3;g.strokeRect(rx-14,0,28,VH);g.strokeStyle='#8E919A';g.lineWidth=5;g.beginPath();g.moveTo(rx-14,VH/2);g.lineTo(rx-44,VH/2);g.lineTo(rx-44,VH/2-8);g.stroke();g.fillStyle='#8B5A2B';g.fillRect(rx-120,VH/2-14,76,12);g.strokeStyle='#1b1b1b';g.lineWidth=2;g.strokeRect(rx-120,VH/2-14,76,12);g.textAlign='center';g.font='500 25px PixelF,Rubik,sans-serif';g.lineWidth=5;g.globalAlpha=Math.min(1,rl/20);g.strokeText('BUFF PAINT!',VW/2,VH/2-30);g.fillStyle='#F7B500';g.fillText('BUFF PAINT!',VW/2,VH/2-30);g.globalAlpha=1;g.textAlign='left';g.lineWidth=2}
 g.fillStyle='#fff';g.strokeStyle='#1b1b1b';g.lineWidth=3;g.font='500 9px PixelF,sans-serif';const tx=(q,x,y)=>{g.strokeText(q,x,y);g.fillText(q,x,y)};
-if(state==='play'){const gold=window.nbF?(t%40<20?'#FFE45C':'#F7B500'):'#fff';g.fillStyle=gold;tx('Score '+score()+(auto>0?'  FAT CAP '+Math.ceil(auto/60)+'s':''),8,16);
+if(state==='play'){const gold=window.nbF?(t%40<20?'#FFE45C':'#F7B500'):'#fff';{const nT=window.__tag?window.__tag+'  ':'';let ox=8;if(nT){g.fillStyle='#FFB35C';tx(nT,8,16);ox+=g.measureText(nT).width}g.fillStyle=gold;tx('Score '+score()+(auto>0?'  FAT CAP '+Math.ceil(auto/60)+'s':''),ox,16)}
 {const lt='Best '+Math.max(best,score())+'  Lives';tx(lt,8,30);g.fillStyle='#fff';let hx=8+g.measureText(lt).width+4;const hi=RW(SPR.heart),hw=11,hh=hi&&hi.naturalWidth?hw*hi.naturalHeight/hi.naturalWidth:11;if(hi&&hi.complete&&hi.naturalWidth)for(let i=0;i<Math.max(lives,0);i++)g.drawImage(hi,hx+i*(hw+1),30-hh+1,hw,hh);hx+=Math.max(lives,0)*(hw+1);if(cbt>0&&cb>1)tx('  COMBO x'+Math.min(cb,5),hx,30)}}
 if(state==='play'&&window.nbT>0){const T=window.nbT,e=170-T,p=Math.min(1,e/14),bk=p<1?1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2):1,sc=(p<1?bk:1)*(1+.04*Math.sin(t*.25)),al=Math.min(1,T/24);g.save();g.globalAlpha=al;g.translate(VW/2,74);g.save();g.rotate(t*.03);g.fillStyle='rgba(255,228,92,.22)';for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,0);g.lineTo(-7,-60);g.lineTo(7,-60);g.closePath();g.fill()}g.restore();g.scale(sc,sc);{const nr=SPR.newrec;if(nr&&nr.complete&&nr.naturalWidth){const w=150,h=w*nr.naturalHeight/nr.naturalWidth;g.drawImage(nr,-w/2,-h/2,w,h)}}for(let i=0;i<6;i++){const a=i/6*6.283+t*.05,r=62+6*Math.sin(t*.2+i),x=Math.cos(a)*r,y=Math.sin(a)*r*.38,z=2+1.5*Math.sin(t*.4+i*2);g.fillStyle='#fff';g.fillRect(x-z,y-.6,z*2,1.2);g.fillRect(x-.6,y-z,1.2,z*2)}g.restore();g.textAlign='left';g.textBaseline='alphabetic'}
 const bar=(lb,v,c,y,bx0)=>{const bx=bx0===undefined?VW-92:bx0,w=84,h=11;g.fillStyle='rgba(27,27,36,.4)';g.fillRect(bx,y,w,h);g.fillStyle=c;g.fillRect(bx+1,y+1,(w-2)*Math.max(0,Math.min(1,v)),h-2);g.strokeStyle='#1b1b1b';g.lineWidth=1.5;g.strokeRect(bx,y,w,h);g.textAlign='center';g.font='500 7px PixelF,sans-serif';g.lineWidth=2.5;const mm=g.measureText('H'),ty=Math.round((y+h/2+(mm.actualBoundingBoxAscent||5)/2)*2)/2;g.strokeText(lb,bx+w/2,ty);g.fillStyle='#fff';g.fillText(lb,bx+w/2,ty);g.textAlign='left'};
@@ -721,11 +735,14 @@ const clean=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').replace
 async function top10(){const r=await fetch(SB+'?select=name,score,poton,created_at&order=score.desc,created_at.asc&limit=10',{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function send(name,score){const r=await fetch(SB,{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},H),body:JSON.stringify({name,score,poton:(typeof ch==='number'?ch:0)})});if(!r.ok)throw new Error(r.status)}
 const btn=document.createElement('button');btn.id='lbBtn';btn.textContent='TOP 10';btn.hidden=true;host.appendChild(btn);
+const tgB=document.createElement('button');tgB.id='tagBtn';tgB.hidden=true;host.appendChild(tgB);
 const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
-const nm=document.createElement('div');nm.className='lbov';nm.id='nm';nm.hidden=true;nm.innerHTML='<div class="lbp"><h3>TOP 10 SCORE!</h3><div class="sub" id="nmSc"></div><input id="nmIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="nmMsg"></div><button id="nmOk">SUBMIT</button><button class="n" id="nmNo">SKIP</button></div>';host.appendChild(nm);
-const inp=$q('#nmIn');['keydown','keyup','keypress'].forEach(n=>inp.addEventListener(n,e=>{e.stopPropagation();if(n==='keydown'&&e.key==='Enter'){e.preventDefault();$q('#nmOk').click()}}));
-inp.addEventListener('input',()=>{const p=inp.selectionStart,v=clean(inp.value.replace(/^\s+/,''))+(/\s$/.test(inp.value)&&inp.value.trim()?' ':'');if(v!==inp.value){inp.value=v.slice(0,12);try{inp.setSelectionRange(p,p)}catch(_){}}});
-[lb,nm,btn].forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation())});
+const nm=document.createElement('div');nm.className='lbov';nm.id='nm';nm.hidden=true;nm.innerHTML='<div class="lbp"><h3>TOP 10 SCORE!</h3><div class="sub" id="nmSc"></div><div id="nmWho"></div><input id="nmIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="nmMsg"></div><button id="nmOk">SUBMIT</button><button class="n" id="nmNo">SKIP</button></div>';host.appendChild(nm);
+const fr=document.createElement('div');fr.className='lbov';fr.id='fr';fr.hidden=true;fr.innerHTML='<div class="lbp" id="frA"><h3>WHAT\'S YOUR TAG?</h3><div class="sub">IT SHOWS IN GAME AND ON THE TOP 10</div><input id="frIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="frMsg"></div><button id="frOk">LET\'S GO</button><button class="n" id="frNo" hidden>CANCEL</button></div><div class="lbp" id="frB" hidden><div class="sub" style="margin:0 0 1cqw">WELCOME TO THE GENG,</div><div id="frName"></div></div>';host.appendChild(fr);
+try{window.__tag=(localStorage.getItem('poton_tag')||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').trim().slice(0,12)}catch(_){window.__tag=''}
+const inp=$q('#nmIn');[[inp,'#nmOk'],[$q('#frIn'),'#frOk']].forEach(([el,ok])=>{['keydown','keyup','keypress'].forEach(n=>el.addEventListener(n,e=>{e.stopPropagation();if(n==='keydown'&&e.key==='Enter'){e.preventDefault();$q(ok).click()}}));
+el.addEventListener('input',()=>{const p=el.selectionStart,v=clean(el.value.replace(/^\s+/,''))+(/\s$/.test(el.value)&&el.value.trim()?' ':'');if(v!==el.value){el.value=v.slice(0,12);try{el.setSelectionRange(p,p)}catch(_){}}})});
+[lb,nm,btn,fr,tgB].forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation())});
 const tap=()=>{try{AU.tap()}catch(_){}};
 function render(list,me){const ol=$q('#lbList');if(!list.length){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">NO SCORES YET. BE THE FIRST!</span></li>';return}
  let hit=false;ol.innerHTML=list.map((r,i)=>{const m=!hit&&me&&r.name===me.name&&r.score===me.score;if(m)hit=true;return '<li'+(m?' class="me"':'')+'><span class="r">'+(i+1)+'.</span><span>'+esc(clean(r.name)||'???')+'</span><span class="s">'+(r.score|0)+'</span></li>'}).join('')}
@@ -734,13 +751,21 @@ btn.addEventListener('click',()=>openLB());
 $q('#lbX').addEventListener('click',()=>{tap();lb.hidden=true});
 let pend=null;
 $q('#nmNo').addEventListener('click',()=>{tap();nm.hidden=true;pend=null});
-$q('#nmOk').addEventListener('click',async()=>{const name=clean(inp.value);const m=$q('#nmMsg');if(!name){m.textContent='ENTER A TAG FIRST';return}if(!pend)return;const b=$q('#nmOk');b.disabled=true;m.textContent='SENDING...';try{localStorage.setItem('poton_tag',name)}catch(_){}
+$q('#nmOk').addEventListener('click',async()=>{const name=window.__tag||clean(inp.value);const m=$q('#nmMsg');if(!name){m.textContent='ENTER A TAG FIRST';return}if(!pend)return;const b=$q('#nmOk');b.disabled=true;m.textContent='SENDING...';if(!window.__tag){window.__tag=name;try{localStorage.setItem('poton_tag',name)}catch(_){}}
  try{await send(name,pend);const me={name,score:pend};pend=null;nm.hidden=true;b.disabled=false;m.textContent='';openLB(me)}catch(e){b.disabled=false;m.textContent="COULDN'T SEND. TRY AGAIN"}});
 // after game over: check if score makes the top 10
 let watch=0;
 window.__lbCheck=function(sc){clearInterval(watch);nm.hidden=true;lb.hidden=true;pend=null;if(!(sc>0))return;const rec=E.classList.contains('rec');const pr=top10().catch(()=>null);let t0=0;
  watch=setInterval(async()=>{if(E.hidden){clearInterval(watch);return}if(E.classList.contains('wait')){t0=0;return}if(!t0)t0=performance.now();if(performance.now()-t0<(rec?2100:700))return;clearInterval(watch);
-  const list=await pr;if(!list||E.hidden)return;if(list.length<10||sc>(list[9].score|0)){pend=sc;$q('#nmSc').textContent='SCORE: '+sc;let tg='';try{tg=localStorage.getItem('poton_tag')||''}catch(_){}inp.value=clean(tg);$q('#nmMsg').textContent='';nm.hidden=false;try{AU.sfx('record')}catch(_){}}},120)};
-setInterval(()=>{const show=(typeof state!=='undefined')&&((state==='select'&&!SEL.hidden)||(!E.hidden&&!E.classList.contains('wait')))&&lb.hidden&&nm.hidden;btn.hidden=!show;if(E.hidden&&(state!=='select')){if(!nm.hidden)nm.hidden=true;if(!lb.hidden)lb.hidden=true}},200);
+  const list=await pr;if(!list||E.hidden)return;if(list.length<10||sc>(list[9].score|0)){pend=sc;const tg=window.__tag;$q('#nmSc').textContent=tg?'':'SCORE: '+sc;$q('#nmWho').innerHTML=tg?'<span class="nmN">'+esc(tg)+'</span><span class="nmS">'+sc+'</span>':'';inp.hidden=!!tg;inp.value='';$q('#nmMsg').textContent='';nm.hidden=false;try{AU.sfx('record')}catch(_){}}},120)};
+const MO=$q('#mont');const montUp=()=>window.__montOn||(MO&&!MO.hidden&&getComputedStyle(MO).display!=='none'&&getComputedStyle(MO).visibility!=='hidden'&&+getComputedStyle(MO).opacity>0);
+let frDone=false;
+function openFr(change){fr.hidden=false;$q('#frA').hidden=false;$q('#frB').hidden=true;$q('#frMsg').textContent='';$q('#frNo').hidden=!change;$q('#frA h3').textContent=change?'CHANGE YOUR TAG':"WHAT'S YOUR TAG?";$q('#frIn').value=change?(window.__tag||''):'';setTimeout(()=>{try{$q('#frIn').focus();$q('#frIn').select()}catch(_){}},60)}
+tgB.addEventListener('click',()=>{tap();openFr(true)});
+$q('#frNo').addEventListener('click',()=>{tap();fr.hidden=true});
+$q('#frOk').addEventListener('click',()=>{const v=clean($q('#frIn').value);if(!v){$q('#frMsg').textContent='ENTER A TAG FIRST';return}window.__tag=v;try{localStorage.setItem('poton_tag',v)}catch(_){}$q('#frA').hidden=true;$q('#frName').textContent=v+'!';$q('#frB').hidden=false;window.__frT=performance.now();try{AU.sfx('record')}catch(_){}setTimeout(()=>{fr.hidden=true;frDone=true},2300)});
+fr.addEventListener('click',e=>{if(!$q('#frB').hidden&&performance.now()-(window.__frT||0)>400){fr.hidden=true;frDone=true}});
+setInterval(()=>{if(!frDone&&!window.__tag&&fr.hidden&&typeof state!=='undefined'&&state==='select'&&!SEL.hidden&&!montUp())openFr(false)},250);
+setInterval(()=>{const show=(typeof state!=='undefined')&&!montUp()&&((state==='select'&&!SEL.hidden)||(!E.hidden&&!E.classList.contains('wait')))&&lb.hidden&&nm.hidden&&fr.hidden;btn.hidden=!show;tgB.hidden=!(show&&state==='select'&&!SEL.hidden);if(!tgB.hidden){const v=window.__tag?window.__tag:'SET TAG';if(tgB.textContent!==v)tgB.textContent=v}if(E.hidden&&(state!=='select')){if(!nm.hidden)nm.hidden=true;if(!lb.hidden)lb.hidden=true}},200);
 })();
 </script></body></html>
