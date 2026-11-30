@@ -204,6 +204,9 @@ body{--fw:min(100vw,62.5vh);--fw:min(100vw,62.5dvh);flex-direction:column;justif
 #tagBtn{position:absolute;right:2.2%;top:3%;z-index:35;font:500 2.3cqw/1 PixelF,system-ui,sans-serif;color:#FFB35C;background:rgba(20,16,31,.78);border:2px solid #FFB35C;border-radius:8px;padding:1.1cqw 1.6cqw;cursor:pointer;min-height:0!important;box-shadow:0 2px 0 #14101f;letter-spacing:.05em;max-width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tagBtn[hidden]{display:none}
 #tagBtn:active{transform:translateY(1px)}
+</style><style>
+.fbBlink #fb .fbt{animation:fbBlink .8s steps(1,end) infinite;opacity:1!important}
+@keyframes fbBlink{0%{color:#FFE45C;text-shadow:0 0 4px #FFE45C,0 0 10px rgba(255,214,60,.9),0 1px 0 #14101f}50%{color:#14101f;text-shadow:none}}
 </style></head>
 <body>
 
@@ -768,4 +771,6 @@ fr.addEventListener('click',e=>{if(!$q('#frB').hidden&&performance.now()-(window
 setInterval(()=>{if(!frDone&&!window.__tag&&fr.hidden&&typeof state!=='undefined'&&state==='select'&&!SEL.hidden&&!montUp())openFr(false)},250);
 setInterval(()=>{const show=(typeof state!=='undefined')&&!montUp()&&((state==='select'&&!SEL.hidden)||(!E.hidden&&!E.classList.contains('wait')))&&lb.hidden&&nm.hidden&&fr.hidden;btn.hidden=!show;tgB.hidden=!(show&&state==='select'&&!SEL.hidden);if(!tgB.hidden){const v=window.__tag?window.__tag:'SET TAG';if(tgB.textContent!==v)tgB.textContent=v}if(E.hidden&&(state!=='select')){if(!nm.hidden)nm.hidden=true;if(!lb.hidden)lb.hidden=true}},200);
 })();
+</script><script>
+(function(){const E=document.getElementById('end'),R=document.documentElement;setInterval(()=>{const on=E&&!E.hidden&&!E.classList.contains('wait');if(R.classList.contains('fbBlink')!==on)R.classList.toggle('fbBlink',on)},200)})();
 </script></body></html>
