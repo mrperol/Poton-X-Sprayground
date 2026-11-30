@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Poton Score Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14101f;--panel:#1d1f2b;--line:#33364a;--ink:#f3f1ff;--mute:#a9abc0;--or:#E7893A;--yl:#FFE45C;--pk:#F06FA6;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.02em}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px max(4vw,16px);background:var(--or);color:#14101f}
+header h1{margin:0;font-size:clamp(14px,3vw,20px);line-height:1.3}
+header .st{font-size:14px;font-weight:500}
+main{max-width:980px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:18px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+input[type=password],input[type=text]{width:100%;font:16px Rubik,sans-serif;color:var(--ink);background:#0f0c18;border:2px solid var(--line);border-radius:8px;padding:11px 12px;outline:none}
+input:focus-visible,button:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+button{font:700 15px Rubik,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:9px;cursor:pointer;background:var(--or);color:#14101f}
+button.g{background:#3a3d52;color:var(--ink)}button.d{background:var(--rd);color:#14101f}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>.grow{flex:1 1 220px}
+#login{max-width:440px;margin:6vh auto 0}
+#login h2{font-size:15px;margin:0 0 14px;color:var(--yl)}
+.msg{min-height:1.5em;margin-top:10px;font-size:14px;color:var(--pk)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-family:"Press Start 2P",monospace;font-size:clamp(14px,3vw,20px);color:var(--yl);margin-top:6px}
+.stat span{font-size:13px;color:var(--mute)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 200px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:13px;padding:8px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.top td{background:rgba(231,137,58,.08)}
+td.tag{font-family:"Press Start 2P",monospace;font-size:12px;word-break:break-all}
+td.rk{color:var(--or);font-family:"Press Start 2P",monospace;font-size:11px;white-space:nowrap}
+td .x{min-height:36px;padding:0 12px;background:#3a3d52;color:var(--ink);font-weight:500}
+td .x:hover{background:var(--rd);color:#14101f}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.danger{margin-top:22px;border-color:#5a2730}
+.danger h3{margin:0 0 6px;font-size:15px;color:var(--rd)}
+.danger p{margin:0 0 12px;color:var(--mute);font-size:14px}
+#dlg{position:fixed;inset:0;background:rgba(8,6,14,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#dlg[hidden]{display:none}
+#dlg .card{max-width:420px;width:100%}
+#dlg h3{margin:0 0 8px;color:var(--yl);font-size:14px;line-height:1.5}
+#dlg p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+
+.tabs{display:flex;gap:8px;margin:0 0 16px}
+.tab{background:#2a2c3c;color:var(--ink);font-weight:500}.tab.on{background:var(--yl);color:#14101f}
+.live{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;flex-wrap:wrap}
+.live b{font-family:"Press Start 2P",monospace;font-size:clamp(20px,5vw,30px);color:#7CF29A}
+.live small{margin-left:auto;color:var(--mute);font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;background:#7CF29A;box-shadow:0 0 0 0 rgba(124,242,154,.6);animation:pl 1.6s infinite}
+@keyframes pl{to{box-shadow:0 0 0 12px rgba(124,242,154,0)}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid2 h3{margin:0 0 12px;font-size:15px}.grid2 h3 small{color:var(--mute);font-weight:400}
+.bars .br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bars .br span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .tr{height:14px;background:#2a2c3c;border-radius:4px;overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--or);border-radius:4px}
+.bars .br span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:150px;padding-top:6px}
+.cols div{background:var(--or);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.cols div.z{background:#2a2c3c}
+.cax{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute);margin-top:4px}
+.cax span{text-align:center}
+.none{color:var(--mute);font-size:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.s4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.hide-s{display:none}td,th{padding:7px 5px}}
+</style>
+</head>
+<body>
+<header><h1 class="px">POTON SCORE ADMIN</h1><div class="st" id="who"></div></header>
+<main>
+  <section id="login" class="card">
+    <h2 class="px">ADMIN LOGIN</h2>
+    <form id="lf" class="row">
+      <div class="grow"><label for="pw">Admin name</label><input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required></div>
+      <button type="submit">Open</button>
+    </form>
+    <div class="msg" id="lmsg"></div>
+  </section>
+
+  <section id="app" hidden>
+    <nav class="tabs"><button class="tab on" data-t="st">Stats</button><button class="tab" data-t="sc">Scores</button></nav>
+    <div id="tSt">
+      <div class="live"><span class="dot"></span><b id="kOn">0</b><span>playing now</span><small id="kUp"></small></div>
+      <div class="stats s4">
+        <div class="stat"><span>Games played</span><b id="kPl">0</b></div>
+        <div class="stat"><span>Today</span><b id="kTd">0</b></div>
+        <div class="stat"><span>Devices</span><b id="kDv">0</b></div>
+        <div class="stat"><span>Tags</span><b id="kTg">0</b></div>
+        <div class="stat"><span>Average score</span><b id="kAv">0</b></div>
+        <div class="stat"><span>Best score</span><b id="kBs">0</b></div>
+        <div class="stat"><span>Average game</span><b id="kAs">0s</b></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Games per day</h3><div id="cDay" class="bars"></div></div>
+        <div class="card"><h3>Busiest hours <small>(Malaysia time)</small></h3><div id="cHour" class="cols"></div></div>
+        <div class="card"><h3>Poton picked</h3><div id="cPot" class="bars"></div></div>
+        <div class="card"><h3>Most active players</h3><div id="cTop" class="bars"></div></div>
+      </div>
+      <div class="msg" id="smsg"></div>
+      <div class="card danger"><h3 class="px">RESET STATS</h3><p>Deletes the game log (games played, devices, hours). Scores and the Top 10 are not touched.</p><button class="d" id="rstS">Reset stats…</button></div>
+    </div>
+    <div id="tSc" hidden>
+    <div class="stats">
+      <div class="stat"><span>Total scores</span><b id="sTot">0</b></div>
+      <div class="stat"><span>Players</span><b id="sPl">0</b></div>
+      <div class="stat"><span>Top score</span><b id="sTop">0</b></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="text" placeholder="Search tag…" aria-label="Search tag">
+      <button class="g" id="rf">Refresh</button>
+      <button class="d" id="delSel" disabled>Delete selected (0)</button>
+    </div>
+    <div class="card scroll" style="padding:6px 10px">
+      <table>
+        <thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>#</th><th>Tag</th><th class="n">Score</th><th class="hide-s">Poton</th><th class="hide-s">Date</th><th></th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div class="msg" id="amsg"></div>
+    <div class="card danger">
+      <h3 class="px">RESET LEADERBOARD</h3>
+      <p>Deletes every score for every player. Cannot be undone. Use it before the event starts to clear test scores.</p>
+      <button class="d" id="reset">Reset all scores…</button>
+    </div>
+    </div>
+    <p style="margin-top:22px"><button class="g" id="out">Log out</button></p>
+  </section>
+</main>
+
+<div id="dlg" hidden><div class="card"><h3 class="px" id="dT"></h3><p id="dP"></p><div id="dX" hidden><label for="dIn">Type RESET to confirm</label><input id="dIn" type="text" autocomplete="off" style="margin-bottom:14px"></div><div class="row"><button class="d" id="dOk">Delete</button><button class="g" id="dNo">Cancel</button></div></div></div>
+
+<script>
+{
+const API='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/rpc/',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PN=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
+let pass='',rows=[],sel=new Set();
+try{pass=sessionStorage.getItem('pt_admin')||''}catch(_){}
+async function rpc(fn,body){const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pass:pass},body||{}))});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}if(!r.ok){const m=(j&&(j.message||j.hint))||('HTTP '+r.status);throw new Error(m)}return j}
+function fmt(d){try{return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(_){return ''}}
+function render(){const q=$('#q').value.trim().toUpperCase();const shown=rows.map((r,i)=>({...r,rank:i+1})).filter(r=>!q||String(r.name).toUpperCase().includes(q));
+ $('#sTot').textContent=rows.length;$('#sPl').textContent=new Set(rows.map(r=>r.name)).size;$('#sTop').textContent=rows[0]?rows[0].score:0;
+ $('#tb').innerHTML=shown.length?shown.map(r=>'<tr class="'+(r.rank<=10?'top':'')+'"><td><input type="checkbox" data-id="'+esc(r.id)+'"'+(sel.has(r.id)?' checked':'')+' aria-label="Select"></td><td class="rk">'+r.rank+'</td><td class="tag">'+esc(r.name)+'</td><td class="n">'+esc(r.score)+'</td><td class="hide-s">'+esc(PN[r.poton]||'')+'</td><td class="hide-s">'+esc(fmt(r.created_at))+'</td><td class="n"><button class="x" data-del="'+esc(r.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">'+(rows.length?'No tag matches that search.':'No scores yet.')+'</td></tr>';
+ const ids=shown.map(r=>r.id);$('#all').checked=ids.length>0&&ids.every(i=>sel.has(i));
+ const b=$('#delSel');b.disabled=!sel.size;b.textContent='Delete selected ('+sel.size+')'}
+async function load(){$('#amsg').textContent='Loading…';try{rows=await rpc('admin_list')||[];const ids=new Set(rows.map(r=>r.id));sel=new Set([...sel].filter(i=>ids.has(i)));$('#amsg').textContent='';render()}catch(e){$('#amsg').textContent='Could not load: '+e.message}}
+async function login(p){pass=p;$('#lmsg').textContent='Checking…';try{rows=await rpc('admin_list')||[];try{sessionStorage.setItem('pt_admin',p)}catch(_){}$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Signed in';$('#lmsg').textContent='';render();loadStats()}catch(e){pass='';$('#lmsg').textContent=/password/i.test(e.message)?'Unknown admin name.':'Could not connect: '+e.message}}
+let act=null;
+function ask(title,text,okText,reset,fn){$('#dT').textContent=title;$('#dP').textContent=text;$('#dOk').textContent=okText;$('#dX').hidden=!reset;$('#dIn').value='';$('#dOk').disabled=!!reset;act=fn;$('#dlg').hidden=false;(reset?$('#dIn'):$('#dNo')).focus()}
+$('#dIn').addEventListener('input',()=>{$('#dOk').disabled=$('#dIn').value.trim().toUpperCase()!=='RESET'});
+$('#dNo').addEventListener('click',()=>{$('#dlg').hidden=true;act=null});
+$('#dOk').addEventListener('click',async()=>{const f=act;$('#dlg').hidden=true;act=null;if(f)await f()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden){$('#dlg').hidden=true;act=null}});
+async function del(ids){$('#amsg').textContent='Deleting…';try{const n=await rpc('admin_delete',{p_ids:ids});ids.forEach(i=>sel.delete(i));$('#amsg').textContent='Deleted '+n+' score'+(n===1?'':'s')+'.';const m=$('#amsg').textContent;await load();$('#amsg').textContent=m}catch(e){$('#amsg').textContent='Delete failed: '+e.message}}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();login($('#pw').value)});
+$('#rf').addEventListener('click',load);
+$('#q').addEventListener('input',render);
+$('#tb').addEventListener('change',e=>{const c=e.target.closest('input[data-id]');if(!c)return;const id=+c.dataset.id;c.checked?sel.add(id):sel.delete(id);render()});
+$('#all').addEventListener('change',e=>{const q=$('#q').value.trim().toUpperCase();rows.filter(r=>!q||String(r.name).toUpperCase().includes(q)).forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()});
+$('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del,r=rows.find(x=>x.id===id);if(!r)return;ask('DELETE SCORE?',r.name+' — '+r.score+' points will be removed from the leaderboard.','Delete',false,()=>del([id]))});
+$('#delSel').addEventListener('click',()=>{const ids=[...sel];if(!ids.length)return;ask('DELETE '+ids.length+' SCORES?','The selected scores will be removed from the leaderboard.','Delete',false,()=>del(ids))});
+$('#reset').addEventListener('click',()=>ask('RESET ALL SCORES?','Every score will be deleted and the Top 10 will be empty.','Reset all',true,async()=>{$('#amsg').textContent='Resetting…';try{await rpc('admin_reset');sel.clear();await load();$('#amsg').textContent='Leaderboard reset.'}catch(e){$('#amsg').textContent='Reset failed: '+e.message}}));
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));$('#tSt').hidden=b.dataset.t!=='st';$('#tSc').hidden=b.dataset.t!=='sc';if(b.dataset.t==='st')loadStats()});
+const PN2=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
+function bars(el,items){if(!items.length){el.innerHTML='<p class="none">No games yet.</p>';return}const mx=Math.max(...items.map(i=>i.n),1);el.innerHTML=items.map(i=>'<div class="br"><span>'+esc(i.l)+'</span><div class="tr"><i style="width:'+(i.n/mx*100).toFixed(1)+'%"></i></div><span>'+esc(i.v??i.n)+'</span></div>').join('')}
+function fmtS(x){x=x|0;return x>=60?Math.floor(x/60)+'m '+(x%60)+'s':x+'s'}
+async function loadStats(){try{const d=await rpc('admin_stats');if(!d)return;
+ $('#kOn').textContent=d.online|0;$('#kPl').textContent=d.plays|0;$('#kTd').textContent=d.today|0;$('#kDv').textContent=d.devices|0;$('#kTg').textContent=d.tags|0;$('#kAv').textContent=d.avg|0;$('#kBs').textContent=d.best|0;$('#kAs').textContent=fmtS(d.avgsecs);
+ $('#kUp').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ bars($('#cDay'),(d.by_day||[]).map(x=>{const dt=new Date(x.d+'T00:00:00');return{l:isNaN(dt)?x.d:dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),n:x.n}}));
+ const hs=Array(24).fill(0);(d.by_hour||[]).forEach(x=>{hs[x.h]=x.n});const hm=Math.max(...hs,1);
+ $('#cHour').innerHTML=hs.map((n,h)=>'<div class="'+(n?'':'z')+'" style="height:'+(n?Math.max(4,n/hm*100):2)+'%" title="'+h+':00 — '+n+' games"></div>').join('');
+ if(!$('#cHour').nextElementSibling||!$('#cHour').nextElementSibling.classList.contains('cax')){const ax=document.createElement('div');ax.className='cax';ax.innerHTML=hs.map((_,h)=>'<span>'+(h%6===0?h:'')+'</span>').join('');$('#cHour').after(ax)}
+ bars($('#cPot'),(d.by_poton||[]).map(x=>({l:PN2[x.p]||('Poton '+x.p),n:x.n})));
+ bars($('#cTop'),(d.top_players||[]).map(x=>({l:x.tag,n:x.n,v:x.n+' · '+x.best})));
+ $('#smsg').textContent=''}catch(e){$('#smsg').textContent='Could not load stats: '+e.message}}
+setInterval(()=>{if(pass&&!$('#app').hidden&&!$('#tSt').hidden&&document.visibilityState==='visible')loadStats()},30000);
+$('#rstS').addEventListener('click',()=>ask('RESET STATS?','The game log will be cleared. Scores stay.','Reset stats',true,async()=>{try{await rpc('admin_reset_stats');await loadStats();$('#smsg').textContent='Stats reset.'}catch(e){$('#smsg').textContent='Reset failed: '+e.message}}));
+$('#out').addEventListener('click',()=>{pass='';try{sessionStorage.removeItem('pt_admin')}catch(_){}rows=[];sel.clear();$('#app').hidden=true;$('#login').hidden=false;$('#who').textContent='';$('#pw').value=''});
+if(pass)login(pass);
+}
+</script>
+</body>
+</html>
