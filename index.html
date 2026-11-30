@@ -207,6 +207,17 @@ body{--fw:min(100vw,62.5vh);--fw:min(100vw,62.5dvh);flex-direction:column;justif
 </style><style>
 .fbBlink #fb .fbt{animation:fbBlink .8s steps(1,end) infinite;opacity:1!important}
 @keyframes fbBlink{0%{color:#FFE45C;text-shadow:0 0 4px #FFE45C,0 0 10px rgba(255,214,60,.9),0 1px 0 #14101f}50%{color:#14101f;text-shadow:none}}
+</style><style>
+#lbKick{font:500 2.1cqw/1.45 PixelF,system-ui,sans-serif;color:#F06FA6;margin:-.4cqw 0 1.3cqw}
+#lbKick[hidden]{display:none}
+#lbKick b{font-weight:500;color:#fff}#lbKick span{color:#c9ccdb}
+</style><style>
+#lb .lbp{padding:1.5cqw 3cqw 1.8cqw;max-height:96%}
+#lb .lbp h3{font-size:3cqw;margin:0 0 .7cqw}
+#lb #lbKick{margin:0 0 .8cqw;font-size:1.9cqw;line-height:1.3}
+#lb #lbList{margin:0 0 1.1cqw}
+#lb #lbList li{font-size:2.05cqw;line-height:1.48}
+#lb .lbp button{padding:1.05cqw 2.6cqw}
 </style></head>
 <body>
 
@@ -739,7 +750,7 @@ async function top10(){const r=await fetch(SB+'?select=name,score,poton,created_
 async function send(name,score){const r=await fetch(SB,{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},H),body:JSON.stringify({name,score,poton:(typeof ch==='number'?ch:0)})});if(!r.ok)throw new Error(r.status)}
 const btn=document.createElement('button');btn.id='lbBtn';btn.textContent='TOP 10';btn.hidden=true;host.appendChild(btn);
 const tgB=document.createElement('button');tgB.id='tagBtn';tgB.hidden=true;host.appendChild(tgB);
-const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
+const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><div id="lbKick" hidden></div><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
 const nm=document.createElement('div');nm.className='lbov';nm.id='nm';nm.hidden=true;nm.innerHTML='<div class="lbp"><h3>TOP 10 SCORE!</h3><div class="sub" id="nmSc"></div><div id="nmWho"></div><input id="nmIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="nmMsg"></div><button id="nmOk">SUBMIT</button><button class="n" id="nmNo">SKIP</button></div>';host.appendChild(nm);
 const fr=document.createElement('div');fr.className='lbov';fr.id='fr';fr.hidden=true;fr.innerHTML='<div class="lbp" id="frA"><h3>WHAT\'S YOUR TAG?</h3><div class="sub">IT SHOWS IN GAME AND ON THE TOP 10</div><input id="frIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="frMsg"></div><button id="frOk">LET\'S GO</button><button class="n" id="frNo" hidden>CANCEL</button></div><div class="lbp" id="frB" hidden><div class="sub" style="margin:0 0 1cqw">WELCOME TO THE GENG,</div><div id="frName"></div></div>';host.appendChild(fr);
 try{window.__tag=(localStorage.getItem('poton_tag')||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').trim().slice(0,12)}catch(_){window.__tag=''}
@@ -748,19 +759,19 @@ el.addEventListener('input',()=>{const p=el.selectionStart,v=clean(el.value.repl
 [lb,nm,btn,fr,tgB].forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation())});
 const tap=()=>{try{AU.tap()}catch(_){}};
 function render(list,me){const ol=$q('#lbList');if(!list.length){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">NO SCORES YET. BE THE FIRST!</span></li>';return}
- let hit=false;ol.innerHTML=list.map((r,i)=>{const m=!hit&&me&&r.name===me.name&&r.score===me.score;if(m)hit=true;return '<li'+(m?' class="me"':'')+'><span class="r">'+(i+1)+'.</span><span>'+esc(clean(r.name)||'???')+'</span><span class="s">'+(r.score|0)+'</span></li>'}).join('')}
-async function openLB(me){tap();lb.hidden=false;const ol=$q('#lbList');if(!me)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{render(await top10(),me)}catch(e){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
+ let hit=false;ol.innerHTML=list.map((r,i)=>{const m=!hit&&me&&r.name===me.name&&r.score===me.score;if(m)hit=true;return '<li'+(m?' class="me"':'')+'><span class="r">'+(i+1)+'.</span><span>'+esc(clean(r.name)||'???')+'</span><span class="s">'+(r.score|0)+'</span></li>'}).join('');const mr=ol.querySelector('.me');if(mr)try{mr.scrollIntoView({block:'nearest'})}catch(_){}}
+async function openLB(me,kick){tap();lb.hidden=false;const K=$q('#lbKick');if(kick&&me){const kn=clean(kick.name)||'???';K.innerHTML=kn===me.name?'YOU KICKED YOUR OLD SCORE <span>('+(kick.score|0)+')</span> OUT!':'YOU KICKED <b>'+esc(kn)+'</b> <span>('+(kick.score|0)+')</span> OUT OF THE TOP 10!';K.hidden=false}else K.hidden=true;const ol=$q('#lbList');if(!me)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{render(await top10(),me)}catch(e){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
 btn.addEventListener('click',()=>openLB());
 $q('#lbX').addEventListener('click',()=>{tap();lb.hidden=true});
 let pend=null;
 $q('#nmNo').addEventListener('click',()=>{tap();nm.hidden=true;pend=null});
 $q('#nmOk').addEventListener('click',async()=>{const name=window.__tag||clean(inp.value);const m=$q('#nmMsg');if(!name){m.textContent='ENTER A TAG FIRST';return}if(!pend)return;const b=$q('#nmOk');b.disabled=true;m.textContent='SENDING...';if(!window.__tag){window.__tag=name;try{localStorage.setItem('poton_tag',name)}catch(_){}}
- try{await send(name,pend);const me={name,score:pend};pend=null;nm.hidden=true;b.disabled=false;m.textContent='';openLB(me)}catch(e){b.disabled=false;m.textContent="COULDN'T SEND. TRY AGAIN"}});
+ try{await send(name,pend);const me={name,score:pend};pend=null;nm.hidden=true;b.disabled=false;m.textContent='';openLB(me,window.__kick)}catch(e){b.disabled=false;m.textContent="COULDN'T SEND. TRY AGAIN"}});
 // after game over: check if score makes the top 10
 let watch=0;
 window.__lbCheck=function(sc){clearInterval(watch);nm.hidden=true;lb.hidden=true;pend=null;if(!(sc>0))return;const rec=E.classList.contains('rec');const pr=top10().catch(()=>null);let t0=0;
  watch=setInterval(async()=>{if(E.hidden){clearInterval(watch);return}if(E.classList.contains('wait')){t0=0;return}if(!t0)t0=performance.now();if(performance.now()-t0<(rec?2100:700))return;clearInterval(watch);
-  const list=await pr;if(!list||E.hidden)return;if(list.length<10||sc>(list[9].score|0)){pend=sc;const tg=window.__tag;$q('#nmSc').textContent=tg?'':'SCORE: '+sc;$q('#nmWho').innerHTML=tg?'<span class="nmN">'+esc(tg)+'</span><span class="nmS">'+sc+'</span>':'';inp.hidden=!!tg;inp.value='';$q('#nmMsg').textContent='';nm.hidden=false;try{AU.sfx('record')}catch(_){}}},120)};
+  const list=await pr;if(!list||E.hidden)return;if(list.length<10||sc>(list[9].score|0)){let fl=false;if(window.__tag){const name=window.__tag;const kick=list.length>=10?list[9]:null;try{await send(name,sc);if(!E.hidden)openLB({name,score:sc},kick);try{AU.sfx('record')}catch(_){}return}catch(e){fl=true}}pend=sc;window.__kick=list.length>=10?list[9]:null;const tg=window.__tag;$q('#nmSc').textContent=tg?'':'SCORE: '+sc;$q('#nmWho').innerHTML=tg?'<span class="nmN">'+esc(tg)+'</span><span class="nmS">'+sc+'</span>':'';inp.hidden=!!tg;inp.value='';$q('#nmMsg').textContent=fl?"COULDN'T SEND. TAP SUBMIT TO RETRY":'';nm.hidden=false;try{AU.sfx('record')}catch(_){}}},120)};
 const MO=$q('#mont');const montUp=()=>window.__montOn||(MO&&!MO.hidden&&getComputedStyle(MO).display!=='none'&&getComputedStyle(MO).visibility!=='hidden'&&+getComputedStyle(MO).opacity>0);
 let frDone=false;
 function openFr(change){fr.hidden=false;$q('#frA').hidden=false;$q('#frB').hidden=true;$q('#frMsg').textContent='';$q('#frNo').hidden=!change;$q('#frA h3').textContent=change?'CHANGE YOUR TAG':"WHAT'S YOUR TAG?";$q('#frIn').value=change?(window.__tag||''):'';setTimeout(()=>{try{$q('#frIn').focus();$q('#frIn').select()}catch(_){}},60)}
