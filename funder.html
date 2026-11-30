@@ -330,10 +330,12 @@ async function refresh(){try{D=await rpc('funder_data');show();$('#smsg').textCo
 async function login(p){pass=p;$('#lmsg').textContent='Checking…';try{D=await rpc('funder_data');try{sessionStorage.setItem('pt_funder',p)}catch(_){}$('#login').hidden=true;$('#app').hidden=false;$('#lmsg').textContent='';show();refresh();clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')refresh()},15000)}catch(e){pass='';$('#lmsg').textContent=/password/i.test(e.message)?'Wrong password.':'Could not connect: '+e.message}}
 $('#lf').addEventListener('submit',e=>{e.preventDefault();login($('#pw').value)});
 // ===== live board =====
-const SBT='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores?select=name,score,created_at&order=score.desc,created_at.asc&limit=500';
+const LVTZ=8*36e5,LVMON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];function lvDay(){const d=new Date(Date.now()+LVTZ);d.setUTCHours(0,0,0,0);return d}
+function lvURL(){const d=lvDay(),a=d.getTime()-LVTZ;return 'https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores?select=name,score,created_at&created_at=gte.'+encodeURIComponent(new Date(a).toISOString())+'&created_at=lt.'+encodeURIComponent(new Date(a+864e5).toISOString())+'&order=score.desc,created_at.asc&limit=500'}
+function lvLbl(){const d=lvDay(),t='TODAY\'S TOP 10 \u00b7 '+d.getUTCDate()+' '+LVMON[d.getUTCMonth()];const e=document.querySelector('.lvS');if(e&&e.textContent!==t)e.textContent=t}
 const cleanT=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').replace(/\s+/g,' ').trim().slice(0,12)||'???';
 let lvOn=false,lvT1=0,lvT2=0,lvPrev=new Map();
-async function lvFetch(){const r=await fetch(SBT,{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=cleanT(x.name);if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0});if(out.length===10)break}return out}
+async function lvFetch(){lvLbl();const r=await fetch(lvURL(),{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=cleanT(x.name);if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0});if(out.length===10)break}return out}
 function lvRender(list){const ol=$('#lvList');
  if(!list.length){ol.innerHTML='<li class="lvEmpty">NO SCORES YET. BE THE FIRST!</li>';lvPrev=new Map();return}
  const emp=ol.querySelector('.lvEmpty');if(emp)emp.remove();

@@ -117,6 +117,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 }
 @media(max-width:820px){.rpWrap{padding:12px 0;overflow-x:auto;justify-content:flex-start}}
 .tabs{display:flex;gap:8px;margin:0 0 16px}
+.laSt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px}.laSt small{color:var(--yl);font-size:15px;font-variant-numeric:tabular-nums}.laDot{width:12px;height:12px;border-radius:50%;background:#5a5d70}.laDot.lk{background:var(--rd)}.laDot.op{background:#4fd18b}input[type=datetime-local]{font:16px Rubik,sans-serif;color:var(--ink);background:#0f0c18;border:2px solid var(--line);border-radius:8px;padding:9px 12px;color-scheme:dark}
 .tab{background:#2a2c3c;color:var(--ink);font-weight:500}.tab.on{background:var(--yl);color:#14101f}
 .live{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;flex-wrap:wrap}
 .live b{font-family:"Press Start 2P",monospace;font-size:clamp(20px,5vw,30px);color:#7CF29A}
@@ -231,7 +232,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   </section>
 
   <section id="app" hidden>
-    <nav class="tabs"><button class="tab on" data-t="st">Stats</button><button class="tab" data-t="sc">Scores</button><button class="tab" data-t="lv">Live board</button></nav>
+    <nav class="tabs"><button class="tab on" data-t="st">Stats</button><button class="tab" data-t="sc">Scores</button><button class="tab" data-t="lv">Live board</button><button class="tab" data-t="la">Launch</button></nav>
     <div id="tSt">
       <div class="live"><span class="dot"></span><b id="kOn">0</b><span>playing now</span><small id="kUp"></small></div>
       <div class="stats s4">
@@ -255,6 +256,16 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
         <div class="row"><button id="dlSum">Summary</button><button id="dlAll">All games</button><button class="g" id="dlSc">Scores</button><button id="dlFc">Funder report</button></div>
         <div class="msg" id="dmsg"></div></div>
       <div class="card danger"><h3 class="px">RESET STATS</h3><p>Deletes the game log (games played, devices, hours). Scores and the Top 10 are not touched.</p><button class="d" id="rstS">Reset stats…</button></div>
+    </div>
+    <div id="tLa" hidden>
+      <div class="card la"><h3 class="px" style="margin:0 0 10px">LAUNCH</h3>
+        <div class="laSt"><span class="laDot" id="laDot"></span><b id="laNow">Checking…</b><small id="laCd"></small></div>
+        <p style="color:var(--mute);font-size:15px;margin:14px 0">While the game is locked, players see a countdown instead of the START button. At the opening time it unlocks by itself. Times are Malaysia time.</p>
+        <label for="laAt">Opening time</label>
+        <div class="row" style="margin-top:6px"><input id="laAt" type="datetime-local" step="60"><button id="laLock">Lock until this time</button></div>
+        <div class="row" style="margin-top:12px"><button class="g" id="laSoon">Lock, no time (Coming soon)</button><button class="g" id="laOpen">Open now</button></div>
+        <div class="msg" id="lamsg"></div>
+      </div>
     </div>
     <div id="tLv" hidden>
       <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Live board for the big screen</h3>
@@ -342,7 +353,20 @@ $('#all').addEventListener('change',e=>{const q=$('#q').value.trim().toUpperCase
 $('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del,r=rows.find(x=>x.id===id);if(!r)return;ask('DELETE SCORE?',r.name+' — '+r.score+' points will be removed from the leaderboard.','Delete',false,()=>del([id]))});
 $('#delSel').addEventListener('click',()=>{const ids=[...sel];if(!ids.length)return;ask('DELETE '+ids.length+' SCORES?','The selected scores will be removed from the leaderboard.','Delete',false,()=>del(ids))});
 $('#reset').addEventListener('click',()=>ask('RESET ALL SCORES?','Every score will be deleted and the Top 10 will be empty.','Reset all',true,async()=>{$('#amsg').textContent='Resetting…';try{await rpc('admin_reset');sel.clear();await load();$('#amsg').textContent='Leaderboard reset.'}catch(e){$('#amsg').textContent='Reset failed: '+e.message}}));
-$('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));$('#tSt').hidden=b.dataset.t!=='st';$('#tSc').hidden=b.dataset.t!=='sc';$('#tLv').hidden=b.dataset.t!=='lv';if(b.dataset.t==='st')loadStats()});
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));$('#tSt').hidden=b.dataset.t!=='st';$('#tSc').hidden=b.dataset.t!=='sc';$('#tLv').hidden=b.dataset.t!=='lv';$('#tLa').hidden=b.dataset.t!=='la';if(b.dataset.t==='st')loadStats();if(b.dataset.t==='la')laLoad()});
+const LATZ=8*36e5,lp2=n=>String(n).padStart(2,'0');let laCfg=null,laOff=0,laT=0;
+function laToInput(ts){const d=new Date(ts+LATZ);return d.getUTCFullYear()+'-'+lp2(d.getUTCMonth()+1)+'-'+lp2(d.getUTCDate())+'T'+lp2(d.getUTCHours())+':'+lp2(d.getUTCMinutes())}
+function laFromInput(v){const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');if(!m)return null;return Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-LATZ}
+function laFmt(ts){const d=new Date(ts+LATZ),h=d.getUTCHours();return d.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]+', '+((h%12)||12)+':'+lp2(d.getUTCMinutes())+(h<12?' am':' pm')}
+function laShow(){if(!laCfg)return;const now=Date.now()+laOff,oa=laCfg.open_at,lk=laCfg.locked&&(!oa||now<oa);$('#laDot').className='laDot '+(lk?'lk':'op');
+ if(!lk){$('#laNow').textContent='Open. Players can play.';$('#laCd').textContent=oa&&laCfg.locked?'Opened '+laFmt(oa):''}
+ else if(!oa){$('#laNow').textContent='Locked. Players see “Coming soon”.';$('#laCd').textContent=''}
+ else{let s=Math.max(0,Math.ceil((oa-now)/1000));const d=Math.floor(s/86400);s%=86400;$('#laNow').textContent='Locked until '+laFmt(oa);$('#laCd').textContent='Opens in '+(d?d+'d ':'')+lp2(Math.floor(s/3600))+':'+lp2(Math.floor(s%3600/60))+':'+lp2(s%60)}}
+async function laLoad(){try{const t0=Date.now(),r=await fetch(API+'launch_info',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();laOff=new Date(j.now).getTime()-(t0+Date.now())/2;laCfg={locked:!!j.locked,open_at:j.open_at?new Date(j.open_at).getTime():null};if(!$('#laAt').value){let d=new Date(Date.now()+LATZ);d.setUTCHours(17,0,0,0);let ts=d.getTime()-LATZ;if(ts<Date.now())ts+=864e5;$('#laAt').value=laToInput(laCfg.open_at&&laCfg.open_at>Date.now()?laCfg.open_at:ts)}laShow();clearInterval(laT);laT=setInterval(()=>{if($('#tLa').hidden){clearInterval(laT);return}laShow()},1000)}catch(e){$('#laNow').textContent='Can’t read launch setting.';$('#lamsg').textContent='Run launch_setup.sql in Supabase first. ('+e.message+')'}}
+async function laSet(locked,ts,msg){$('#lamsg').textContent='Saving…';try{await rpc('admin_set_launch',{p_locked:locked,p_open_at:ts?new Date(ts).toISOString():null});$('#lamsg').textContent=msg;await laLoad()}catch(e){$('#lamsg').textContent='Couldn’t save: '+e.message}}
+$('#laLock').addEventListener('click',()=>{const ts=laFromInput($('#laAt').value);if(!ts){$('#lamsg').textContent='Pick an opening time first.';return}if(ts<=Date.now()+laOff){$('#lamsg').textContent='That time has already passed. Pick a later time.';return}laSet(true,ts,'Locked. Opens '+laFmt(ts)+'.')});
+$('#laSoon').addEventListener('click',()=>laSet(true,null,'Locked with no time. Players see “Coming soon”.'));
+$('#laOpen').addEventListener('click',()=>laSet(false,null,'Game is open.'));
 const PN2=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
 function bars(el,items){if(!items.length){el.innerHTML='<p class="none">No games yet.</p>';return}const mx=Math.max(...items.map(i=>i.n),1);el.innerHTML=items.map(i=>'<div class="br"><span>'+esc(i.l)+'</span><div class="tr"><i style="width:'+(i.n/mx*100).toFixed(1)+'%"></i></div><span>'+esc(i.v??i.n)+'</span></div>').join('')}
 function fmtS(x){x=x|0;return x>=60?Math.floor(x/60)+'m '+(x%60)+'s':x+'s'}
@@ -360,10 +384,12 @@ setInterval(()=>{if(pass&&!$('#app').hidden&&!$('#tSt').hidden&&document.visibil
 $('#rstS').addEventListener('click',()=>ask('RESET STATS?','The game log will be cleared. Scores stay.','Reset stats',true,async()=>{try{await rpc('admin_reset_stats');await loadStats();$('#smsg').textContent='Stats reset.'}catch(e){$('#smsg').textContent='Reset failed: '+e.message}}));
 
 // ===== live board =====
-const SBT='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores?select=name,score,created_at&order=score.desc,created_at.asc&limit=500';
+const LVTZ=8*36e5,LVMON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];function lvDay(){const d=new Date(Date.now()+LVTZ);d.setUTCHours(0,0,0,0);return d}
+function lvURL(){const d=lvDay(),a=d.getTime()-LVTZ;return 'https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores?select=name,score,created_at&created_at=gte.'+encodeURIComponent(new Date(a).toISOString())+'&created_at=lt.'+encodeURIComponent(new Date(a+864e5).toISOString())+'&order=score.desc,created_at.asc&limit=500'}
+function lvLbl(){const d=lvDay(),t='TODAY\'S TOP 10 \u00b7 '+d.getUTCDate()+' '+LVMON[d.getUTCMonth()];const e=document.querySelector('.lvS');if(e&&e.textContent!==t)e.textContent=t}
 const cleanT=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').replace(/\s+/g,' ').trim().slice(0,12)||'???';
 let lvOn=false,lvT1=0,lvT2=0,lvPrev=new Map();
-async function lvFetch(){const r=await fetch(SBT,{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=cleanT(x.name);if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0});if(out.length===10)break}return out}
+async function lvFetch(){lvLbl();const r=await fetch(lvURL(),{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=cleanT(x.name);if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0});if(out.length===10)break}return out}
 function lvRender(list){const ol=$('#lvList');
  if(!list.length){ol.innerHTML='<li class="lvEmpty">NO SCORES YET. BE THE FIRST!</li>';lvPrev=new Map();return}
  const emp=ol.querySelector('.lvEmpty');if(emp)emp.remove();
