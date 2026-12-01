@@ -154,7 +154,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #lvList li:nth-child(1) .rk{color:#FFE45C}
 #lvList li:nth-child(2) .rk{color:#D9DEE8}#lvList li:nth-child(3) .rk{color:#E3A66B}
 #lvList li:nth-child(2),#lvList li:nth-child(3){background:rgba(255,255,255,.09)}
-#lvList li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvList li .nm{display:flex;align-items:center;gap:20px;min-width:0}#lvList li .nm .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#lvList li:first-child .nm::after{content:'';flex:none;width:54px;height:42px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 10' shape-rendering='crispEdges'><g fill='%23FFE45C'><rect x='0' y='2' width='2' height='5'/><rect x='5' y='0' width='3' height='7'/><rect x='11' y='2' width='2' height='5'/><rect x='2' y='4' width='3' height='3'/><rect x='8' y='4' width='3' height='3'/><rect x='0' y='6' width='13' height='3'/></g><rect x='0' y='8' width='13' height='1' fill='%23E7A800'/><rect x='6' y='6' width='1' height='2' fill='%23FF4F4F'/><rect x='2' y='6' width='1' height='1' fill='%23E7893A'/><rect x='10' y='6' width='1' height='1' fill='%23E7893A'/><rect x='6' y='1' width='1' height='1' fill='%23FFF6B8'/></svg>") no-repeat center/contain;filter:drop-shadow(0 0 8px rgba(255,228,92,.7))}
 #lvList li .sc{color:#FFE45C;text-align:right;font-variant-numeric:tabular-nums}
 #lvList li .mv{text-align:center;font-size:.72em;opacity:0;transition:opacity .4s;white-space:nowrap}
 #lvList li .mv.up{color:#7CF29A;opacity:1}#lvList li .mv.dn{color:#ff6b6b;opacity:1}#lvList li .mv.nw{color:#F06FA6;opacity:1}
@@ -344,7 +344,7 @@ function lvRender(list){const ol=$('#lvList');
  ol.querySelectorAll('li[data-k]').forEach(li=>{if(!keep.has(li.dataset.k)){li.remove()}});
  const newPrev=new Map();
  list.forEach((r,i)=>{let li=ol.querySelector('li[data-k="'+CSS.escape(r.name)+'"]');const old=lvPrev.get(r.name);
-  if(!li){li=document.createElement('li');li.dataset.k=r.name;li.innerHTML='<span class="rk"></span><span class="nm"></span><span class="mv"></span><span class="sc"></span>';li.querySelector('.nm').textContent=r.name}
+  if(!li){li=document.createElement('li');li.dataset.k=r.name;li.innerHTML='<span class="rk"></span><span class="nm"><span class="t"></span></span><span class="mv"></span><span class="sc"></span>';li.querySelector('.nm .t').textContent=r.name}
   ol.appendChild(li);
   li.querySelector('.rk').textContent=(i+1)+'.';
   const sc=li.querySelector('.sc');if(sc.textContent!==String(r.score)){if(old)sc.classList.remove('bump'),void sc.offsetWidth,sc.classList.add('bump');sc.textContent=r.score}
