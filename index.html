@@ -919,7 +919,14 @@ const call=(fn,body)=>fetch(RPC+fn,{method:'POST',headers:{apikey:KEY,'Content-T
 const ping=()=>{if(document.visibilityState==='visible')call('ping',{p_sid:sid})};
 ping();setInterval(ping,30000);document.addEventListener('visibilitychange',ping);
 let pid=null,t0=0,done=true;
-if(typeof startGame==='function'){const _sg=startGame;startGame=function(k){const r=_sg.apply(this,arguments);pid=null;done=false;t0=performance.now();call('log_play',{p_dev:dev,p_tag:window.__tag||'',p_poton:(typeof ch==='number'?ch:0)}).then(id=>{pid=(typeof id==='number')?id:null;if(done&&pid&&window.__playEndPending){call('finish_play',window.__playEndPending(pid));window.__playEndPending=null}});return r}}
+let src='';try{src=sessionStorage.getItem('poton_src')||''}catch(_){}
+if(!src){const cl=v=>String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);let q='';try{q=cl(new URLSearchParams(location.search).get('src'))}catch(_){}
+ const ua=navigator.userAgent||'',rf=document.referrer||'';src=q||(/Instagram/i.test(ua)?'ig':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'fb':/TikTok|musical_ly|BytedanceWebview/i.test(ua)?'tiktok':/instagram\./i.test(rf)?'ig':/facebook\.|fb\.com/i.test(rf)?'fb':/(t\.co|twitter\.|x\.com)/i.test(rf)?'x':/google\./i.test(rf)?'search':(rf&&!/github\.io/i.test(rf))?'web':'direct');try{sessionStorage.setItem('poton_src',src)}catch(_){}}
+function begin(){pid=null;done=false;t0=performance.now();const b={p_dev:dev,p_tag:window.__tag||'',p_poton:(typeof ch==='number'?ch:0)};
+ fetch(RPC+'log_play',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_src:src},b)),keepalive:true}).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{try{return t?JSON.parse(t):null}catch(_){return null}}).catch(()=>call('log_play',b))
+ .then(id=>{pid=(typeof id==='number')?id:null;if(done&&pid&&window.__playEndPending){call('finish_play',window.__playEndPending(pid));window.__playEndPending=null}})}
+if(typeof startGame==='function'){const _sg=startGame;startGame=function(k){const r=_sg.apply(this,arguments);begin();return r}}
+{const ag=document.getElementById('again');if(ag)ag.addEventListener('click',()=>{if(!done)window.__logEnd&&window.__logEnd(0);begin()})}
 window.__logEnd=function(sc){if(done)return;done=true;const secs=Math.round((performance.now()-t0)/1000);const body=id=>({p_id:id,p_score:sc|0,p_secs:secs});if(pid)call('finish_play',body(pid));else window.__playEndPending=body};
 })();
 </script></body></html>
