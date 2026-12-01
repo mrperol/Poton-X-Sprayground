@@ -250,7 +250,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
       <div class="live"><span class="dot"></span><b id="kOn">0</b><span>playing now</span><small id="kUp"></small></div>
       <div class="stats s4">
         <div class="stat"><span>Games played</span><b id="kPl">0</b></div>
-        <div class="stat"><span>Today</span><b id="kTd">0</b></div>
+        <div class="stat"><span>Games today</span><b id="kTd">0</b></div>
+        <div class="stat"><span>Players today</span><b id="kTp">0</b></div>
         <div class="stat"><span>Devices</span><b id="kDv">0</b></div>
         <div class="stat"><span>Tags</span><b id="kTg">0</b></div>
         <div class="stat"><span>Average score</span><b id="kAv">0</b></div>
@@ -388,7 +389,7 @@ const PN2=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
 function bars(el,items){if(!items.length){el.innerHTML='<p class="none">No games yet.</p>';return}const mx=Math.max(...items.map(i=>i.n),1);el.innerHTML=items.map(i=>'<div class="br"><span>'+esc(i.l)+'</span><div class="tr"><i style="width:'+(i.n/mx*100).toFixed(1)+'%"></i></div><span>'+esc(i.v??i.n)+'</span></div>').join('')}
 function fmtS(x){x=x|0;return x>=60?Math.floor(x/60)+'m '+(x%60)+'s':x+'s'}
 async function loadStats(){try{const d=await rpc('admin_stats');if(!d)return;
- $('#kOn').textContent=d.online|0;$('#kPl').textContent=d.plays|0;$('#kTd').textContent=d.today|0;$('#kDv').textContent=d.devices|0;$('#kTg').textContent=d.tags|0;$('#kAv').textContent=d.avg|0;$('#kBs').textContent=d.best|0;$('#kAs').textContent=fmtS(d.avgsecs);
+ $('#kOn').textContent=d.online|0;$('#kPl').textContent=d.plays|0;$('#kTd').textContent=d.today|0;{const t=new Date(Date.now()+8*36e5).toISOString().slice(0,10),r=(d.by_day||[]).find(x=>String(x.d).slice(0,10)===t);$('#kTp').textContent=r&&r.devices!=null?r.devices|0:(r?'–':0)};$('#kDv').textContent=d.devices|0;$('#kTg').textContent=d.tags|0;$('#kAv').textContent=d.avg|0;$('#kBs').textContent=d.best|0;$('#kAs').textContent=fmtS(d.avgsecs);
  $('#kUp').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  bars($('#cDay'),(d.by_day||[]).map(x=>{const dt=new Date(x.d+'T00:00:00');return{l:isNaN(dt)?x.d:dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),n:x.n}}));
  const hs=Array(24).fill(0);(d.by_hour||[]).forEach(x=>{hs[x.h]=x.n});const hm=Math.max(...hs,1);
