@@ -131,6 +131,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @media(max-width:820px){.rpWrap{padding:12px 0;overflow-x:auto;justify-content:flex-start}}
 .tabs{display:flex;gap:8px;margin:0 0 16px}
 .laSt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px}.laSt small{color:var(--yl);font-size:15px;font-variant-numeric:tabular-nums}.laDot{width:12px;height:12px;border-radius:50%;background:#5a5d70}.laDot.lk{background:var(--rd)}.laDot.op{background:#4fd18b}input[type=datetime-local]{font:16px Rubik,sans-serif;color:var(--ink);background:#0f0c18;border:2px solid var(--line);border-radius:8px;padding:9px 12px;color-scheme:dark}
+.seg{display:inline-flex;align-items:center;gap:0;border:2px solid var(--line);border-radius:10px;overflow:hidden}.seg span{padding:0 10px;color:var(--mute);font-size:14px}.seg button{border-radius:0;margin:0;background:transparent;color:var(--ink);box-shadow:none;padding:9px 14px;min-height:0;border-left:1px solid var(--line)}.seg button.on{background:var(--or);color:#14101f}
+button.th{all:unset;cursor:pointer;color:inherit;font:inherit}button.th:hover,button.th.on{color:var(--yl)}button.th:focus-visible{outline:2px solid var(--yl);outline-offset:2px}
 .tab{background:#2a2c3c;color:var(--ink);font-weight:500}.tab.on{background:var(--yl);color:#14101f}
 .live{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;flex-wrap:wrap}
 .live b{font-family:"Press Start 2P",monospace;font-size:clamp(20px,5vw,30px);color:#7CF29A}
@@ -296,12 +298,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
     </div>
     <div class="tools">
       <input id="q" type="text" placeholder="Search tag…" aria-label="Search tag">
+      <div class="seg" role="group" aria-label="Sort"><span>Sort</span><button type="button" class="on" data-s="score">Score</button><button type="button" data-s="new">Newest</button><button type="button" data-s="old">Oldest</button></div>
       <button class="g" id="rf">Refresh</button>
       <button class="d" id="delSel" disabled>Delete selected (0)</button>
     </div>
     <div class="card scroll" style="padding:6px 10px">
       <table>
-        <thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>#</th><th>Tag</th><th class="n">Score</th><th class="hide-s">Poton</th><th class="hide-s">Date</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>#</th><th>Tag</th><th class="n"><button type="button" class="th" data-s="score">Score</button></th><th class="hide-s">Poton</th><th class="hide-s"><button type="button" class="th" data-s="new">Date</button></th><th></th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -347,11 +350,14 @@ let pass='',rows=[],sel=new Set();
 try{pass=sessionStorage.getItem('pt_admin')||''}catch(_){}
 async function rpc(fn,body){const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pass:pass},body||{}))});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}if(!r.ok){const m=(j&&(j.message||j.hint))||('HTTP '+r.status);throw new Error(m)}return j}
 function fmt(d){try{return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(_){return ''}}
-function render(){const q=$('#q').value.trim().toUpperCase();const shown=rows.map((r,i)=>({...r,rank:i+1})).filter(r=>!q||String(r.name).toUpperCase().includes(q));
+let sortBy='score';const tms=r=>{const t=Date.parse(r.created_at);return isNaN(t)?0:t};
+function render(){const q=$('#q').value.trim().toUpperCase();const shown=rows.map((r,i)=>({...r,rank:i+1})).filter(r=>!q||String(r.name).toUpperCase().includes(q));if(sortBy==='new')shown.sort((a,b)=>tms(b)-tms(a));else if(sortBy==='old')shown.sort((a,b)=>tms(a)-tms(b));
+ document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===sortBy));document.querySelectorAll('button.th').forEach(b=>{const on=b.dataset.s==='score'?sortBy==='score':sortBy!=='score';b.classList.toggle('on',on);b.textContent=b.dataset.s==='score'?'Score'+(on?' ▼':''):'Date'+(sortBy==='new'?' ▼':sortBy==='old'?' ▲':'')});
  $('#sTot').textContent=rows.length;$('#sPl').textContent=new Set(rows.map(r=>r.name)).size;$('#sTop').textContent=rows[0]?rows[0].score:0;
  $('#tb').innerHTML=shown.length?shown.map(r=>'<tr class="'+(r.rank<=10?'top':'')+'"><td><input type="checkbox" data-id="'+esc(r.id)+'"'+(sel.has(r.id)?' checked':'')+' aria-label="Select"></td><td class="rk">'+r.rank+'</td><td class="tag">'+esc(r.name)+'</td><td class="n">'+esc(r.score)+'</td><td class="hide-s">'+esc(PN[r.poton]||'')+'</td><td class="hide-s">'+esc(fmt(r.created_at))+'</td><td class="n"><button class="x" data-del="'+esc(r.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">'+(rows.length?'No tag matches that search.':'No scores yet.')+'</td></tr>';
  const ids=shown.map(r=>r.id);$('#all').checked=ids.length>0&&ids.every(i=>sel.has(i));
  const b=$('#delSel');b.disabled=!sel.size;b.textContent='Delete selected ('+sel.size+')'}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.s;render()}));document.querySelectorAll('button.th').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.s==='score'?'score':(sortBy==='new'?'old':'new');render()}));
 async function load(){$('#amsg').textContent='Loading…';try{rows=await rpc('admin_list')||[];const ids=new Set(rows.map(r=>r.id));sel=new Set([...sel].filter(i=>ids.has(i)));$('#amsg').textContent='';render()}catch(e){$('#amsg').textContent='Could not load: '+e.message}}
 async function login(p){pass=p;$('#lmsg').textContent='Checking…';try{rows=await rpc('admin_list')||[];try{sessionStorage.setItem('pt_admin',p)}catch(_){}$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Signed in';$('#lmsg').textContent='';render();loadStats()}catch(e){pass='';$('#lmsg').textContent=/password/i.test(e.message)?'Unknown admin name.':'Could not connect: '+e.message}}
 let act=null;
