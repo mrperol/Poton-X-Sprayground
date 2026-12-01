@@ -109,7 +109,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .hb .t{height:4.5mm;background:#f1eff6;border-radius:2px;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hb .t i{display:block;height:100%;background:#E7893A;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hb .v{text-align:right;font-variant-numeric:tabular-nums;color:#5d5b6e}
 .st .sheet td,.st td{padding:1.6mm 0}
-@media print{.st .sec{margin-bottom:4.5mm}.st .lead{font-size:15px;margin-bottom:5mm}.st .kpis{margin-bottom:7mm}.st .kpi{padding:3mm 4mm}.st .kpi b{font-size:26px}.ctx.c4{margin:-4mm 0 5mm}.ctx.c4 div{padding:2.5mm 4mm}.st .dchart{height:26mm}.hchart{height:22mm}.st td,.st th{padding:1.2mm 0;font-size:12px}.hb{margin-bottom:1.8mm}.g2{gap:7mm}}
+@media print{.st .sec{margin-bottom:4.5mm}.st .lead{font-size:15px;margin-bottom:5mm}.st .kpis{margin-bottom:7mm}.st .kpi{padding:3mm 4mm}.st .kpi b{font-size:26px}.ctx.c4{margin:-4mm 0 5mm}.ctx.c4 div{padding:2.5mm 4mm}.st .dchart{height:21mm}.st .leg{margin-top:1.5mm;font-size:10.5px}.hchart{height:22mm}.st td,.st th{padding:1.2mm 0;font-size:12px}.hb{margin-bottom:1.8mm}.g2{gap:7mm}}
 @media print{
   @page{size:A4;margin:0}
   body>*:not(#rp){display:none!important}
@@ -141,7 +141,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .s4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid2 h3{margin:0 0 12px;font-size:15px}.grid2 h3 small{color:var(--mute);font-weight:400}
-.bars .br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bars .br{display:grid;grid-template-columns:7.5em minmax(0,1fr) var(--vw,3.2em);gap:8px;align-items:center;font-size:14px;margin:5px 0}
 .bars .br span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bars .tr{height:14px;background:#2a2c3c;border-radius:4px;overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--or);border-radius:4px}
 .bars .br span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -263,8 +263,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
         <div class="card"><h3>Games per day</h3><div id="cDay" class="bars"></div></div>
         <div class="card"><h3>Busiest hours <small>(Malaysia time)</small></h3><div id="cHour" class="cols"></div></div>
         <div class="card"><h3>Poton picked</h3><div id="cPot" class="bars"></div></div>
-        <div class="card"><h3>Most active players</h3><div id="cTop" class="bars"></div></div>
-        <div class="card"><h3>Where players came from <small>(devices)</small></h3><div id="cSrc" class="bars"></div></div>
+        <div class="card"><h3>Most active players <small>(games · best)</small></h3><div id="cTop" class="bars"></div></div>
+        <div class="card"><h3>Where players came from <small>(players · games)</small></h3><div id="cSrc" class="bars"></div></div>
       </div>
       <div class="card fc"><h3>Funder clicks</h3><div class="scroll"><table><thead><tr><th>Funder</th><th class="n">Popup opened</th><th class="n">Visit page</th><th class="n">Other links</th><th class="n">Devices</th></tr></thead><tbody id="fcB"><tr><td colspan="5" class="none">No clicks yet.</td></tr></tbody></table></div></div>
       <div class="msg" id="smsg"></div>
@@ -386,7 +386,7 @@ $('#laOpen').addEventListener('click',()=>laSet(false,null,'Game is open.'));
 const SRCN={ig:'Instagram',wa:'WhatsApp',tiktok:'TikTok',fb:'Facebook',other:'Others'};const srcN=k=>SRCN[k]||'Others';
 const grpSrc=a=>{if(!a)return a;const m={wa:{src:'wa',n:0,devices:0},ig:{src:'ig',n:0,devices:0},tiktok:{src:'tiktok',n:0,devices:0},fb:{src:'fb',n:0,devices:0},other:{src:'other',n:0,devices:0}};a.forEach(x=>{const k=x.src==='wa'||x.src==='ig'||x.src==='tiktok'||x.src==='fb'?x.src:'other';m[k].n+=x.n|0;m[k].devices+=x.devices|0});return Object.values(m).filter(x=>x.n>0).sort((p,q)=>q.devices-p.devices)};
 const PN2=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
-function bars(el,items){if(!items.length){el.innerHTML='<p class="none">No games yet.</p>';return}const mx=Math.max(...items.map(i=>i.n),1);el.innerHTML=items.map(i=>'<div class="br"><span>'+esc(i.l)+'</span><div class="tr"><i style="width:'+(i.n/mx*100).toFixed(1)+'%"></i></div><span>'+esc(i.v??i.n)+'</span></div>').join('')}
+function bars(el,items){if(!items.length){el.innerHTML='<p class="none">No games yet.</p>';return}const mx=Math.max(...items.map(i=>i.n),1);el.style.setProperty('--vw',Math.max(3.2,Math.max(...items.map(i=>String(i.v??i.n).length))*.62+.3)+'em');el.innerHTML=items.map(i=>'<div class="br"><span>'+esc(i.l)+'</span><div class="tr"><i style="width:'+(i.n/mx*100).toFixed(1)+'%"></i></div><span>'+esc(i.v??i.n)+'</span></div>').join('')}
 function fmtS(x){x=x|0;return x>=60?Math.floor(x/60)+'m '+(x%60)+'s':x+'s'}
 async function loadStats(){try{const d=await rpc('admin_stats');if(!d)return;
  $('#kOn').textContent=d.online|0;$('#kPl').textContent=d.plays|0;$('#kTd').textContent=d.today|0;{const t=new Date(Date.now()+8*36e5).toISOString().slice(0,10),r=(d.by_day||[]).find(x=>String(x.d).slice(0,10)===t);$('#kTp').textContent=r&&r.devices!=null?r.devices|0:(r?'–':0)};$('#kDv').textContent=d.devices|0;$('#kTg').textContent=d.tags|0;$('#kAv').textContent=d.avg|0;$('#kBs').textContent=d.best|0;$('#kAs').textContent=fmtS(d.avgsecs);
@@ -397,7 +397,7 @@ async function loadStats(){try{const d=await rpc('admin_stats');if(!d)return;
  if(!$('#cHour').nextElementSibling||!$('#cHour').nextElementSibling.classList.contains('cax')){const ax=document.createElement('div');ax.className='cax';ax.innerHTML=hs.map((_,h)=>'<span>'+(h%6===0?h:'')+'</span>').join('');$('#cHour').after(ax)}
  bars($('#cPot'),(d.by_poton||[]).map(x=>({l:PN2[x.p]||('Poton '+x.p),n:x.n})));
  bars($('#cTop'),(d.top_players||[]).map(x=>({l:x.tag,n:x.n,v:x.n+' · '+x.best})));
- $('#kRt').textContent=d.returning==null?'–':d.returning|0;if(d.by_src)bars($('#cSrc'),grpSrc(d.by_src).map(x=>({l:srcN(x.src),n:x.devices|0,v:(x.devices|0)+' · '+(x.n|0)+' games'})));else $('#cSrc').innerHTML='<p class="none">Run tracking_setup.sql in Supabase to start tracking.</p>';
+ $('#kRt').textContent=d.returning==null?'–':d.returning|0;if(d.by_src)bars($('#cSrc'),grpSrc(d.by_src).map(x=>({l:srcN(x.src),n:x.devices|0,v:(x.devices|0)+' · '+(x.n|0)})));else $('#cSrc').innerHTML='<p class="none">Run tracking_setup.sql in Supabase to start tracking.</p>';
  $('#smsg').textContent='';loadClicks()}catch(e){$('#smsg').textContent='Could not load stats: '+e.message}}
 setInterval(()=>{if(pass&&!$('#app').hidden&&!$('#tSt').hidden&&document.visibilityState==='visible')loadStats()},30000);
 $('#rstS').addEventListener('click',()=>ask('RESET STATS?','The game log will be cleared. Scores stay.','Reset stats',true,async()=>{try{await rpc('admin_reset_stats');await loadStats();$('#smsg').textContent='Stats reset.'}catch(e){$('#smsg').textContent='Reset failed: '+e.message}}));
@@ -450,8 +450,8 @@ const csv=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
 function save(name,text){const b=new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const PNn=p=>['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'][p]||('Poton '+p);
-async function sumCsv(){const m=$('#dmsg');m.textContent='Preparing…';try{const d=await rpc('admin_stats');const R=[['Poton x Sprayground stats','Downloaded '+new Date().toLocaleString('en-GB')],[],['Metric','Value'],['Playing now',d.online],['Games played',d.plays],['Games today',d.today],['Devices',d.devices],['Tags',d.tags],['Average score',d.avg],['Best score',d.best],['Average game (seconds)',d.avgsecs],['Devices that came back another day',d.returning??''],['Total time played (seconds)',d.totalsecs??''],[],['Date','Games']];
- (d.by_day||[]).forEach(x=>R.push([x.d,x.n]));R.push([],['Hour (Malaysia)','Games']);const hs=Array(24).fill(0);(d.by_hour||[]).forEach(x=>{hs[x.h]=x.n});hs.forEach((n,h)=>R.push([String(h).padStart(2,'0')+':00',n]));
+async function sumCsv(){const m=$('#dmsg');m.textContent='Preparing…';try{const d=await rpc('admin_stats');const R=[['Poton x Sprayground stats','Downloaded '+new Date().toLocaleString('en-GB')],[],['Metric','Value'],['Playing now',d.online],['Games played',d.plays],['Games today',d.today],['Devices',d.devices],['Tags',d.tags],['Average score',d.avg],['Best score',d.best],['Average game (seconds)',d.avgsecs],['Devices that came back another day',d.returning??''],['Total time played (seconds)',d.totalsecs??''],[],['Date','Games','Players']];
+ (d.by_day||[]).forEach(x=>R.push([x.d,x.n,x.devices??'']));R.push([],['Hour (Malaysia)','Games']);const hs=Array(24).fill(0);(d.by_hour||[]).forEach(x=>{hs[x.h]=x.n});hs.forEach((n,h)=>R.push([String(h).padStart(2,'0')+':00',n]));
  R.push([],['Poton','Games']);(d.by_poton||[]).forEach(x=>R.push([PNn(x.p),x.n]));R.push([],['Source','Devices','Games']);(grpSrc(d.by_src)||[]).forEach(x=>R.push([srcN(x.src),x.devices,x.n]));R.push([],['Most active players','Games','Best score']);(d.top_players||[]).forEach(x=>R.push([x.tag,x.n,x.best]));
  save('poton-stats-summary-'+stamp()+'.csv',csv(R));m.textContent='Summary downloaded.'}catch(e){m.textContent='Download failed: '+e.message}}
 $('#dlSum').addEventListener('click',()=>stOpen());
@@ -476,7 +476,7 @@ function stRender(){const st=stData.st,cl=stData.cl,N=v=>(v|0).toLocaleString('e
  const days=(st.by_day||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
  const per=days.length?(fmtD(days[0].d)+(days.length>1?' – '+fmtD(days[days.length-1].d):'')+' 2026'):'1 – 13 Dec 2026';
  const mx=Math.max(1,...days.map(x=>x.n|0));
- const dchart=days.length?'<div class="dchart">'+days.map(x=>'<div class="c"><div class="bars"><i class="o" style="width:62%;height:'+((x.n|0)/mx*100)+'%"><em>'+N(x.n)+'</em></i></div></div>').join('')+'</div><div class="dlab">'+days.map(x=>'<span>'+esc(fmtD(x.d))+'</span>').join('')+'</div>':'<p class="note">No games yet.</p>';
+ const hasP=days.some(x=>x.devices!=null);const dchart=days.length?'<div class="dchart">'+days.map(x=>'<div class="c"><div class="bars"><i class="o" style="'+(hasP?'':'width:62%;')+'height:'+((x.n|0)/mx*100)+'%"><em>'+N(x.n)+'</em></i>'+(hasP?'<i class="v" style="height:'+((x.devices|0)/mx*100)+'%"><em>'+N(x.devices)+'</em></i>':'')+'</div></div>').join('')+'</div><div class="dlab">'+days.map(x=>'<span>'+esc(fmtD(x.d))+'</span>').join('')+'</div>'+(hasP?'<div class="leg"><span><i style="background:#E7893A"></i>Games</span><span><i style="background:#3b2f63"></i>Players</span></div>':''):'<p class="note">No games yet.</p>';
  const hs=Array(24).fill(0);(st.by_hour||[]).forEach(x=>{hs[x.h]=x.n|0});const hm=Math.max(1,...hs),pk=hs.indexOf(Math.max(...hs));
  const h12=h=>((h%12)||12)+(h<12?'am':'pm');
  const hchart='<div class="hchart">'+hs.map((n,h)=>'<i class="'+(h===pk&&n?'pk':'')+'" style="height:'+Math.max(n?4:0,n/hm*100)+'%"></i>').join('')+'</div><div class="hlab"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>';
@@ -497,7 +497,7 @@ function stRender(){const st=stData.st,cl=stData.cl,N=v=>(v|0).toLocaleString('e
  '<p class="lead"><b>'+N(st.plays)+' games</b> played on <b>'+N(st.devices)+' devices</b> by <b>'+N(st.tags)+' player tags</b>.'+(hs[pk]?' Busiest hour: <b>'+h12(pk)+'</b>.':'')+'</p>'+
  '<div class="kpis"><div class="kpi hi"><b>'+N(st.plays)+'</b><span>Games played</span></div><div class="kpi hi"><b>'+N(st.devices)+'</b><span>Unique devices</span></div><div class="kpi"><b>'+N(st.tags)+'</b><span>Player tags</span></div><div class="kpi"><b>'+mins(st.avgsecs)+'</b><span>Average game length</span></div></div>'+
  '<div class="ctx c4"><div><b>'+N(st.best)+'</b><span>Best score</span></div><div><b>'+N(st.avg)+'</b><span>Average score</span></div><div><b>'+(st.returning==null?'–':N(st.returning))+'</b><span>Devices that came back another day</span></div><div><b>'+(st.totalsecs==null?'–':hrs(st.totalsecs))+'</b><span>Total time played</span></div></div>'+
- '<div class="sec"><h2>Games per day</h2>'+dchart+'</div>'+
+ '<div class="sec"><h2>'+(hasP?'Games and players per day':'Games per day')+'</h2>'+dchart+'</div>'+
  '<div class="g2"><div class="sec"><h2>Busiest hours <small>(Malaysia time)</small></h2>'+hchart+'</div><div class="sec"><h2>Where players came from</h2>'+sbars+'</div></div>'+
  '<div class="g3"><div class="sec"><h2>Poton picked</h2>'+pbars+'</div><div class="sec"><h2>Most active players</h2>'+ttab+'</div><div class="sec"><h2>Funder clicks</h2>'+ftab+'</div></div>'+
  '<p class="note">Devices are counted by an anonymous ID stored in each browser; one person on two phones counts as two. Logo taps open a funder info popup; Visits are clicks on its Visit page button.</p>'+
