@@ -236,7 +236,7 @@ body{--fw:min(100vw,62.5vh);--fw:min(100vw,62.5dvh);flex-direction:column;justif
 #skip,.ig #skip,#frRst{display:none!important}
 #lbDay{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 3px}#lbDay button{margin:0!important;padding:0!important;width:22px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:#E7893A}#lbDay button:disabled{opacity:.25}#lbDay button i{width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent}#lbPrev i{border-right:6px solid #14101f}#lbNext i{border-left:6px solid #14101f}#lbDl{min-width:9.5em;font:500 8.8px/1 PixelF,system-ui,sans-serif;color:#fff;letter-spacing:.04em}#lbDots{display:flex;justify-content:center;gap:3px;margin:0 0 4px}#lbDots b{width:4px;height:4px;border-radius:50%;background:#4a4d5e}#lbDots b.on{background:#FFE45C}
 #lock{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:radial-gradient(ellipse at center,#1d1f2b,#0a0a10);font-family:PixelF,system-ui,sans-serif;text-align:center;border-radius:6px}
-#lock[hidden]{display:none}
+#lock[hidden]{display:none}#lock.wt{background:#000}#lock.wt>*{visibility:hidden}
 #lock .lt{font:500 9px/1 PixelF,system-ui,sans-serif;letter-spacing:.3em;color:#E7893A}
 #lock .lh{font:500 15px/1.1 PixelF,system-ui,sans-serif;letter-spacing:.08em;color:#fff}#lock .lh span{color:#E7893A}
 #lock .ll{margin-top:6px;font:500 9px/1 PixelF,system-ui,sans-serif;letter-spacing:.25em;color:#c9ccdb}
@@ -875,16 +875,17 @@ const E=document.getElementById('end'),SEL=document.getElementById('sel'),MO=doc
 const L=document.createElement('div');L.id='lock';L.hidden=true;L.innerHTML='<div class="lt">ILLEGAL PLAYGROUND 2026</div><div class="lh">POTON <span>X</span> SPRAYGROUND</div><div class="ll" id="lockL">LAUNCHING IN</div><div id="lockC">--:--:--</div><div id="lockW"></div><div id="lockF" hidden><div class="fl">FUNDED BY</div><div class="fr" id="lockFr"></div><div class="tap">TAP A LOGO TO VISIT</div></div>';host.appendChild(L);
 const HS=[19,22,23,21,17];function buildF(){const src=[...document.querySelectorAll('#spons .spBtn')];if(!src.length)return false;const R=document.getElementById('lockFr');src.forEach((b,i)=>{const im=b.querySelector('img');if(!im)return;const nb=document.createElement('button');nb.type='button';nb.setAttribute('aria-label',b.getAttribute('aria-label')||im.alt||'Funder');const ni=document.createElement('img');ni.src=im.src;ni.alt='';ni.style.height=(HS[i]||20)+'px';nb.appendChild(ni);nb.addEventListener('click',e=>{e.stopPropagation();b.click()});R.appendChild(nb)});document.getElementById('lockF').hidden=false;return true}let fOk=false;
 ['pointerdown','click','touchstart'].forEach(n=>L.addEventListener(n,e=>e.stopPropagation(),{passive:false}));
-let cfg=null,off=0,goT=0;
-try{const c=JSON.parse(localStorage.getItem('poton_launch')||'null');if(c){cfg=c;off=c.off||0}}catch(_){}
-async function pull(){try{const t0=Date.now();const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)throw 0;const j=await r.json(),t1=Date.now();if(!j)throw 0;off=new Date(j.now).getTime()-(t0+t1)/2;cfg={locked:!!j.locked,open_at:j.open_at?new Date(j.open_at).getTime():null,off};try{localStorage.setItem('poton_launch',JSON.stringify(cfg))}catch(_){}}catch(_){}}
+let cfg=null,off=0,goT=0,ready=false;
+try{const c=JSON.parse(localStorage.getItem('poton_launch')||'null');if(c){cfg=c;off=c.off||0;ready=true}}catch(_){}
+setTimeout(()=>{ready=true},3000);
+async function pull(){try{const t0=Date.now();const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)throw 0;const j=await r.json(),t1=Date.now();if(!j)throw 0;off=new Date(j.now).getTime()-(t0+t1)/2;cfg={locked:!!j.locked,open_at:j.open_at?new Date(j.open_at).getTime():null,off};try{localStorage.setItem('poton_launch',JSON.stringify(cfg))}catch(_){}}catch(_){}ready=true}
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],p2=n=>String(n).padStart(2,'0');
 function when(ts){const d=new Date(ts+8*36e5),h=d.getUTCHours(),m=d.getUTCMinutes(),now=new Date(Date.now()+off+8*36e5);const same=d.getUTCFullYear()===now.getUTCFullYear()&&d.getUTCMonth()===now.getUTCMonth()&&d.getUTCDate()===now.getUTCDate();return (same?'TODAY':d.getUTCDate()+' '+MON[d.getUTCMonth()])+', '+((h%12)||12)+(m?':'+p2(m):'')+(h<12?' AM':' PM')}
 const montUp=()=>window.__montOn||(MO&&!MO.hidden&&getComputedStyle(MO).display!=='none'&&getComputedStyle(MO).visibility!=='hidden'&&+getComputedStyle(MO).opacity>0);
 function tick(){const now=Date.now()+off;let lk=!!(cfg&&cfg.locked&&(!cfg.open_at||now<cfg.open_at));
  if(!lk&&window.__locked&&!L.hidden&&!goT){goT=Date.now();L.classList.add('go');document.getElementById('lockL').textContent='';const C=document.getElementById('lockC');C.className='';C.textContent='GAME ON!';document.getElementById('lockW').textContent='';try{AU.sfx('record')}catch(_){}}
  if(goT){if(Date.now()-goT<1700)return;goT=0;L.classList.remove('go')}
- window.__locked=lk;const show=lk&&typeof state!=='undefined'&&state==='select'&&!SEL.hidden&&!montUp();if(L.hidden===show)L.hidden=!show;if(!show)return;
+ window.__locked=lk;const pre=montUp()||(typeof state!=='undefined'&&state==='select'&&!SEL.hidden);L.classList.toggle('wt',!ready&&pre);const show=pre&&(lk||!ready);if(L.hidden===show)L.hidden=!show;if(!show||!ready)return;
  ['lb','nm','fr'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.hidden)el.hidden=true});
  const C=document.getElementById('lockC'),Lb=document.getElementById('lockL'),W=document.getElementById('lockW');
  if(cfg.open_at){let s=Math.max(0,Math.ceil((cfg.open_at-now)/1000));const d=Math.floor(s/86400);s%=86400;const t=(d?d+'D ':'')+p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60);if(C.textContent!==t)C.textContent=t;C.className=d?'cs':'';Lb.textContent='LAUNCHING IN';const w='OPENS '+when(cfg.open_at);if(W.textContent!==w)W.textContent=w}
