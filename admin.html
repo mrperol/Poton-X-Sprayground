@@ -382,8 +382,8 @@ async function laSet(locked,ts,msg){$('#lamsg').textContent='Saving…';try{awai
 $('#laLock').addEventListener('click',()=>{const ts=laFromInput($('#laAt').value);if(!ts){$('#lamsg').textContent='Pick an opening time first.';return}if(ts<=Date.now()+laOff){$('#lamsg').textContent='That time has already passed. Pick a later time.';return}laSet(true,ts,'Locked. Opens '+laFmt(ts)+'.')});
 $('#laSoon').addEventListener('click',()=>laSet(true,null,'Locked with no time. Players see “Coming soon”.'));
 $('#laOpen').addEventListener('click',()=>laSet(false,null,'Game is open.'));
-const SRCN={ig:'Instagram',wa:'WhatsApp',other:'Others'};const srcN=k=>SRCN[k]||'Others';
-const grpSrc=a=>{if(!a)return a;const m={wa:{src:'wa',n:0,devices:0},ig:{src:'ig',n:0,devices:0},other:{src:'other',n:0,devices:0}};a.forEach(x=>{const k=x.src==='wa'||x.src==='ig'?x.src:'other';m[k].n+=x.n|0;m[k].devices+=x.devices|0});return Object.values(m).filter(x=>x.n>0).sort((p,q)=>q.devices-p.devices)};
+const SRCN={ig:'Instagram',wa:'WhatsApp',tiktok:'TikTok',fb:'Facebook',other:'Others'};const srcN=k=>SRCN[k]||'Others';
+const grpSrc=a=>{if(!a)return a;const m={wa:{src:'wa',n:0,devices:0},ig:{src:'ig',n:0,devices:0},tiktok:{src:'tiktok',n:0,devices:0},fb:{src:'fb',n:0,devices:0},other:{src:'other',n:0,devices:0}};a.forEach(x=>{const k=x.src==='wa'||x.src==='ig'||x.src==='tiktok'||x.src==='fb'?x.src:'other';m[k].n+=x.n|0;m[k].devices+=x.devices|0});return Object.values(m).filter(x=>x.n>0).sort((p,q)=>q.devices-p.devices)};
 const PN2=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
 function bars(el,items){if(!items.length){el.innerHTML='<p class="none">No games yet.</p>';return}const mx=Math.max(...items.map(i=>i.n),1);el.innerHTML=items.map(i=>'<div class="br"><span>'+esc(i.l)+'</span><div class="tr"><i style="width:'+(i.n/mx*100).toFixed(1)+'%"></i></div><span>'+esc(i.v??i.n)+'</span></div>').join('')}
 function fmtS(x){x=x|0;return x>=60?Math.floor(x/60)+'m '+(x%60)+'s':x+'s'}
