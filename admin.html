@@ -268,7 +268,7 @@ button.th{all:unset;cursor:pointer;color:inherit;font:inherit}button.th:hover,bu
         <div class="card"><h3>Most active players <small>(games · best)</small></h3><div id="cTop" class="bars"></div></div>
         <div class="card"><h3>Where players came from <small>(players · games)</small></h3><div id="cSrc" class="bars"></div></div>
       </div>
-      <div class="card fc"><h3>Funder clicks</h3><div class="scroll"><table><thead><tr><th>Funder</th><th class="n">Popup opened</th><th class="n">Visit page</th><th class="n">Other links</th><th class="n">Devices</th></tr></thead><tbody id="fcB"><tr><td colspan="5" class="none">No clicks yet.</td></tr></tbody></table></div></div>
+      <div class="card fc"><h3>Funder clicks</h3><div class="scroll"><table><thead><tr><th>Funder</th><th class="n">Popup opened</th><th class="n">Visit page</th><th class="n">Devices</th></tr></thead><tbody id="fcB"><tr><td colspan="4" class="none">No clicks yet.</td></tr></tbody></table></div></div>
       <div class="msg" id="smsg"></div>
       <div class="card dl"><h3>Download stats</h3><p>CSV files open in Excel, Google Sheets or Numbers. Times are Malaysia time.</p>
         <div class="row"><button id="dlSum">Summary</button><button id="dlAll">All games</button><button class="g" id="dlSc">Scores</button><button id="dlFc">Funder report</button></div>
@@ -467,11 +467,10 @@ $('#dlAll').addEventListener('click',async()=>{const m=$('#dmsg');m.textContent=
 $('#dlSc').addEventListener('click',async()=>{const m=$('#dmsg');m.textContent='Preparing…';try{const list=await rpc('admin_list')||[];const R=[['Rank','Tag','Score','Poton','Date']];list.forEach((x,i)=>R.push([i+1,x.name,x.score,PNn(x.poton),x.created_at?new Date(x.created_at).toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur'}):'']));save('poton-scores-'+stamp()+'.csv',csv(R));m.textContent=list.length+' scores downloaded.'}catch(e){m.textContent='Download failed: '+e.message}});
 
 // ===== funder clicks =====
-async function loadClicks(){try{const d=await rpc('admin_clicks');const t=(d&&d.totals)||[];$('#fcB').innerHTML=t.length?t.map(x=>'<tr><td>'+esc(x.sponsor)+'</td><td class="n">'+(x.opens|0)+'</td><td class="n">'+(x.visits|0)+'</td><td class="n">'+(x.links|0)+'</td><td class="n">'+(x.devices|0)+'</td></tr>').join(''):'<tr><td colspan="5" class="none">No clicks yet.</td></tr>'}catch(e){$('#fcB').innerHTML='<tr><td colspan="5" class="none">'+(/admin_clicks|schema cache|404/i.test(e.message)?'Run funder_clicks.sql in Supabase first.':'Could not load: '+esc(e.message))+'</td></tr>'}}
+async function loadClicks(){try{const d=await rpc('admin_clicks');const t=(d&&d.totals)||[];$('#fcB').innerHTML=t.length?t.map(x=>'<tr><td>'+esc(x.sponsor)+'</td><td class="n">'+(x.opens|0)+'</td><td class="n">'+(x.visits|0)+'</td><td class="n">'+(x.devices|0)+'</td></tr>').join(''):'<tr><td colspan="4" class="none">No clicks yet.</td></tr>'}catch(e){$('#fcB').innerHTML='<tr><td colspan="5" class="none">'+(/admin_clicks|schema cache|404/i.test(e.message)?'Run funder_clicks.sql in Supabase first.':'Could not load: '+esc(e.message))+'</td></tr>'}}
 $('#dlFc').addEventListener('click',rpOpen);
-$('#rpCsv').addEventListener('click',async()=>{if(rpMode==='stats'){sumCsv();return}const m=$('#dmsg');m.textContent='Preparing…';try{const d=await rpc('admin_clicks');const R=[['Poton x Sprayground: funder report','Downloaded '+new Date().toLocaleString('en-GB')],[],['Funder','Popup opened','Visit page clicks','Other link clicks','Unique devices']];
- (d.totals||[]).forEach(x=>R.push([x.sponsor,x.opens,x.visits,x.links,x.devices]));R.push([],['Date','Funder','Popup opened','Visit page clicks','Other link clicks']);(d.by_day||[]).forEach(x=>R.push([x.d,x.sponsor,x.opens,x.visits,x.links]));
- R.push([],['Link','Funder','Clicks']);(d.by_link||[]).forEach(x=>R.push([x.kind,x.sponsor,x.n]));
+$('#rpCsv').addEventListener('click',async()=>{if(rpMode==='stats'){sumCsv();return}const m=$('#dmsg');m.textContent='Preparing…';try{const d=await rpc('admin_clicks');const R=[['Poton x Sprayground: funder report','Downloaded '+new Date().toLocaleString('en-GB')],[],['Funder','Popup opened','Visit page clicks','Unique devices']];
+ (d.totals||[]).forEach(x=>R.push([x.sponsor,x.opens,x.visits,x.devices]));R.push([],['Date','Funder','Popup opened','Visit page clicks']);(d.by_day||[]).forEach(x=>R.push([x.d,x.sponsor,x.opens,x.visits]));
  save('poton-funder-report-'+stamp()+'.csv',csv(R));m.textContent='Funder report downloaded.'}catch(e){m.textContent=/admin_clicks|schema cache|404/i.test(e.message)?'Run funder_clicks.sql in Supabase first.':'Download failed: '+e.message}});
 
 
@@ -516,7 +515,7 @@ const fmtD=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateS
 function rpRender(){const d=rpData;if(!d)return;const name=$('#rpSel').value,c=d.clicks,st=d.stats||{};
  const t=(c.totals||[]).find(x=>x.sponsor===name)||{opens:0,visits:0,links:0,devices:0};
  const days=(c.by_day||[]).filter(x=>x.sponsor===name).sort((a,b)=>a.d<b.d?-1:1);
- const links=(c.by_link||[]).filter(x=>x.sponsor===name);
+ const links=(c.by_link||[]).filter(x=>x.sponsor===name&&x.kind==='visit');
  const allDays=[...new Set([...(st.by_day||[]).map(x=>x.d),...days.map(x=>x.d)])].sort();
  const per=allDays.length?(fmtD(allDays[0])+(allDays.length>1?' – '+fmtD(allDays[allDays.length-1]):'')+' 2026'):'1 – 13 Dec 2026';
  const ctr=t.opens?Math.round(t.visits/t.opens*100):0;

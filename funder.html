@@ -251,9 +251,9 @@ h2.sh{font-size:15px;margin:22px 0 10px}
     <div class="live"><span class="dot"></span><b id="kOn">0</b><span>playing now</span><small id="kUp"></small></div>
     <h2 class="sh">Funders</h2>
     <p class="ro">Every funder sees the same numbers on this page.</p>
-    <div class="card scroll" style="padding:6px 14px"><table><thead><tr><th>Funder</th><th class="n">Logo taps</th><th class="n">Visit page</th><th class="n">Other links</th><th class="n">Devices</th><th class="n">Tap to visit</th></tr></thead><tbody id="fT"></tbody></table></div>
+    <div class="card scroll" style="padding:6px 14px"><table><thead><tr><th>Funder</th><th class="n">Logo taps</th><th class="n">Visit page</th><th class="n">Devices</th><th class="n">Tap to visit</th></tr></thead><tbody id="fT"></tbody></table></div>
     <div class="grid2" id="fDays" style="margin-top:12px"></div>
-    <div class="card" style="margin-top:12px"><h3>Clicks by link</h3><div class="scroll"><table><thead><tr><th>Link</th><th>Funder</th><th class="n">Clicks</th></tr></thead><tbody id="fL"></tbody></table></div></div>
+    
     <h2 class="sh">The game</h2>
     <div class="stats s4">
       <div class="stat"><span>Games played</span><b id="kPl">0</b></div>
@@ -315,11 +315,10 @@ function show(){const d=D;
  if(!$('#fLogos').childNodes.length)$('#fLogos').innerHTML=Object.entries(LOGO).map(([n,src])=>'<img class="fl" alt="'+esc(n)+'" src="'+src+'">').join('');
  const names=[...new Set([...Object.keys(LOGO),...(d.totals||[]).map(x=>x.sponsor)])];
  const T=new Map((d.totals||[]).map(x=>[x.sponsor,x]));
- $('#fT').innerHTML=names.map(n=>{const x=T.get(n)||{opens:0,visits:0,links:0,devices:0};return '<tr><td>'+esc(n)+'</td><td class="n">'+(x.opens|0)+'</td><td class="n">'+(x.visits|0)+'</td><td class="n">'+(x.links|0)+'</td><td class="n">'+(x.devices|0)+'</td><td class="n">'+(x.opens?Math.round(x.visits/x.opens*100):0)+'%</td></tr>'}).join('');
+ $('#fT').innerHTML=names.map(n=>{const x=T.get(n)||{opens:0,visits:0,links:0,devices:0};return '<tr><td>'+esc(n)+'</td><td class="n">'+(x.opens|0)+'</td><td class="n">'+(x.visits|0)+'</td><td class="n">'+(x.devices|0)+'</td><td class="n">'+(x.opens?Math.round(x.visits/x.opens*100):0)+'%</td></tr>'}).join('');
  $('#fDays').innerHTML=names.map((n,i)=>'<div class="card"><h3>'+esc(n)+' · taps per day</h3><div class="bars" id="fd'+i+'"></div></div>').join('');
  names.forEach((n,i)=>bars($('#fd'+i),(d.clicks_by_day||[]).filter(x=>x.sponsor===n).map(x=>({l:fmtD(x.d),n:x.opens,v:x.opens+' · '+x.visits})),'No taps yet.'));
- const L=d.by_link||[];$('#fL').innerHTML=L.length?L.map(x=>'<tr><td>'+esc(linkName(x.kind))+'</td><td>'+esc(x.sponsor)+'</td><td class="n">'+(x.n|0)+'</td></tr>').join(''):'<tr><td colspan="3" class="none">No link clicks yet.</td></tr>';
- bars($('#gDay'),(d.by_day||[]).map(x=>({l:fmtD(x.d),n:x.n})),'No games yet.');
+  bars($('#gDay'),(d.by_day||[]).map(x=>({l:fmtD(x.d),n:x.n})),'No games yet.');
  const hs=Array(24).fill(0);(d.by_hour||[]).forEach(x=>{hs[x.h]=x.n});const hm=Math.max(...hs,1);
  $('#cHour').innerHTML=hs.map((n,h)=>'<div class="'+(n?'':'z')+'" style="height:'+(n?Math.max(4,n/hm*100):2)+'%" title="'+h+':00 — '+n+' games"></div>').join('');
  if(!$('#cHour').nextElementSibling||!$('#cHour').nextElementSibling.classList.contains('cax')){const ax=document.createElement('div');ax.className='cax';ax.innerHTML=hs.map((_,h)=>'<span>'+(h%6===0?h:'')+'</span>').join('');$('#cHour').after(ax)}
@@ -374,7 +373,7 @@ addEventListener('keydown',e=>{if(!lvOn)return;if(e.key==='Escape'&&!document.fu
 $('#out').addEventListener('click',()=>{lvStop();pass='';clearInterval(timer);try{sessionStorage.removeItem('pt_funder')}catch(_){}$('#app').hidden=true;$('#login').hidden=false;$('#who').textContent='';$('#fLogos').innerHTML='';$('#pw').value=''});
 // report
 const fmtS=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
-function report(){const d=D,name=$('#rpSel').value,c=(d.totals||[]).find(x=>x.sponsor===name)||{opens:0,visits:0,links:0,devices:0},days=(d.clicks_by_day||[]).filter(x=>x.sponsor===name),links=(d.by_link||[]).filter(x=>x.sponsor===name);
+function report(){const d=D,name=$('#rpSel').value,c=(d.totals||[]).find(x=>x.sponsor===name)||{opens:0,visits:0,links:0,devices:0},days=(d.clicks_by_day||[]).filter(x=>x.sponsor===name),links=(d.by_link||[]).filter(x=>x.sponsor===name&&x.kind==='visit');
  const all=[...new Set([...(d.by_day||[]).map(x=>x.d),...days.map(x=>x.d)])].sort();
  const per=all.length?(fmtS(all[0])+(all.length>1?' – '+fmtS(all[all.length-1]):'')+' 2026'):'1 – 13 Dec 2026';
  const ctr=c.opens?Math.round(c.visits/c.opens*100):0,mx=Math.max(1,...days.map(x=>Math.max(x.opens,x.visits))),dm=new Map(days.map(x=>[x.d,x]));
