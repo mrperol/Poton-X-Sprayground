@@ -284,6 +284,15 @@ button.th{all:unset;cursor:pointer;color:inherit;font:inherit}button.th:hover,bu
         <div class="row" style="margin-top:12px"><button class="g" id="laSoon">Lock, no time (Coming soon)</button><button class="g" id="laOpen">Open now</button></div>
         <div class="msg" id="lamsg"></div>
       </div>
+      <div class="card la" style="margin-top:14px"><h3 class="px" style="margin:0 0 10px">ANNOUNCEMENT BAR</h3>
+        <p style="color:var(--mute);font-size:15px;margin:0 0 12px">Scrolling bar above the console. Wrap words in **double stars** to make them yellow. Leave empty and save to hide the bar. Players see changes within 2 minutes.</p>
+        <label for="anTx">Text</label>
+        <textarea id="anTx" rows="3" maxlength="300" style="width:100%;box-sizing:border-box;margin-top:6px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#333);background:transparent;color:inherit;resize:vertical"></textarea>
+        <div style="margin:10px 0 4px;color:var(--mute);font-size:13px">Preview</div>
+        <div id="anPv" style="padding:10px 12px;border-radius:10px;background:#14101f;border:2px solid #FFD23A;color:#fff;font-family:PixelF,monospace;font-size:12px;letter-spacing:.1em;line-height:1.6;min-height:20px"></div>
+        <div class="row" style="margin-top:12px"><button id="anSave">Save</button><button class="g" id="anHide">Hide bar</button><button class="g" id="anDef">Use default text</button></div>
+        <div class="msg" id="anMsg"></div>
+      </div>
     </div>
     <div id="tLv" hidden>
       <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Live board for the big screen</h3>
@@ -384,7 +393,7 @@ function laShow(){if(!laCfg)return;const now=Date.now()+laOff,oa=laCfg.open_at,l
  if(!lk){$('#laNow').textContent='Open. Players can play.';$('#laCd').textContent=oa&&laCfg.locked?'Opened '+laFmt(oa):''}
  else if(!oa){$('#laNow').textContent='Locked. Players see “Coming soon”.';$('#laCd').textContent=''}
  else{let s=Math.max(0,Math.ceil((oa-now)/1000));const d=Math.floor(s/86400);s%=86400;$('#laNow').textContent='Locked until '+laFmt(oa);$('#laCd').textContent='Opens in '+(d?d+'d ':'')+lp2(Math.floor(s/3600))+':'+lp2(Math.floor(s%3600/60))+':'+lp2(s%60)}}
-async function laLoad(){try{const t0=Date.now(),r=await fetch(API+'launch_info',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();laOff=new Date(j.now).getTime()-(t0+Date.now())/2;laCfg={locked:!!j.locked,open_at:j.open_at?new Date(j.open_at).getTime():null};if(!$('#laAt').value){let d=new Date(Date.now()+LATZ);d.setUTCHours(17,0,0,0);let ts=d.getTime()-LATZ;if(ts<Date.now())ts+=864e5;$('#laAt').value=laToInput(laCfg.open_at&&laCfg.open_at>Date.now()?laCfg.open_at:ts)}laShow();clearInterval(laT);laT=setInterval(()=>{if($('#tLa').hidden){clearInterval(laT);return}laShow()},1000)}catch(e){$('#laNow').textContent='Can’t read launch setting.';$('#lamsg').textContent='Run launch_setup.sql in Supabase first. ('+e.message+')'}}
+async function laLoad(){try{const t0=Date.now(),r=await fetch(API+'launch_info',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();try{window.anFill&&anFill(j)}catch(_){}laOff=new Date(j.now).getTime()-(t0+Date.now())/2;laCfg={locked:!!j.locked,open_at:j.open_at?new Date(j.open_at).getTime():null};if(!$('#laAt').value){let d=new Date(Date.now()+LATZ);d.setUTCHours(17,0,0,0);let ts=d.getTime()-LATZ;if(ts<Date.now())ts+=864e5;$('#laAt').value=laToInput(laCfg.open_at&&laCfg.open_at>Date.now()?laCfg.open_at:ts)}laShow();clearInterval(laT);laT=setInterval(()=>{if($('#tLa').hidden){clearInterval(laT);return}laShow()},1000)}catch(e){$('#laNow').textContent='Can’t read launch setting.';$('#lamsg').textContent='Run launch_setup.sql in Supabase first. ('+e.message+')'}}
 async function laSet(locked,ts,msg){$('#lamsg').textContent='Saving…';try{await rpc('admin_set_launch',{p_locked:locked,p_open_at:ts?new Date(ts).toISOString():null});$('#lamsg').textContent=msg;await laLoad()}catch(e){$('#lamsg').textContent='Couldn’t save: '+e.message}}
 $('#laLock').addEventListener('click',()=>{const ts=laFromInput($('#laAt').value);if(!ts){$('#lamsg').textContent='Pick an opening time first.';return}if(ts<=Date.now()+laOff){$('#lamsg').textContent='That time has already passed. Pick a later time.';return}laSet(true,ts,'Locked. Opens '+laFmt(ts)+'.')});
 $('#laSoon').addEventListener('click',()=>laSet(true,null,'Locked with no time. Players see “Coming soon”.'));
@@ -544,6 +553,18 @@ $('#rpX').addEventListener('click',()=>{$('#rp').hidden=true});
 $('#out').addEventListener('click',()=>{lvStop();pass='';try{sessionStorage.removeItem('pt_admin')}catch(_){}rows=[];sel.clear();$('#app').hidden=true;$('#login').hidden=false;$('#who').textContent='';$('#pw').value=''});
 if(pass)login(pass);
 }
+</script>
+<script>
+(function(){const DEF='**SPRAYGROUND EXHIBITION 2026** · 1–13 DEC · LOKALIC ★ GAME ONLINE UNTIL **13 DEC 2026**',$=q=>document.querySelector(q);
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function pv(){const t=$('#anTx').value.trim();$('#anPv').innerHTML=t?('📢 '+esc(t).replace(/\*\*(.+?)\*\*/g,'<b style="font-weight:500;color:#FFD23A">$1</b>').replace(/★/g,'<span style="color:#F06FA6">★</span>')):'<span style="color:#8f88a3">(bar hidden)</span>'}
+$('#anTx').addEventListener('input',pv);
+window.anFill=function(j){if(document.activeElement===$('#anTx'))return;$('#anTx').value=(j&&j.announce!=null)?j.announce:DEF;pv()};
+async function save(t,msg){$('#anMsg').textContent='Saving…';try{await rpc('admin_set_announce',{p_text:t});$('#anMsg').textContent=msg}catch(e){$('#anMsg').textContent='Couldn’t save: '+e.message+' (run announce_setup.sql in Supabase first)'}}
+$('#anSave').addEventListener('click',()=>{const t=$('#anTx').value.trim();save(t,t?'Saved. Bar updated.':'Saved. Bar hidden.')});
+$('#anHide').addEventListener('click',()=>{$('#anTx').value='';pv();save('','Bar hidden.')});
+$('#anDef').addEventListener('click',()=>{$('#anTx').value=DEF;pv()});
+pv()})();
 </script>
 </body>
 </html>
