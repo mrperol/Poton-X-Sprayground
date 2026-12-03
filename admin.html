@@ -358,6 +358,7 @@ const PN=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
 let pass='',rows=[],sel=new Set();
 try{pass=sessionStorage.getItem('pt_admin')||''}catch(_){}
 async function rpc(fn,body){const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pass:pass},body||{}))});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}if(!r.ok){const m=(j&&(j.message||j.hint))||('HTTP '+r.status);throw new Error(m)}return j}
+window.__rpc=rpc;
 function fmt(d){try{return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(_){return ''}}
 let sortBy='score';const tms=r=>{const t=Date.parse(r.created_at);return isNaN(t)?0:t};
 function render(){const q=$('#q').value.trim().toUpperCase();const shown=rows.map((r,i)=>({...r,rank:i+1})).filter(r=>!q||String(r.name).toUpperCase().includes(q));if(sortBy==='new')shown.sort((a,b)=>tms(b)-tms(a));else if(sortBy==='old')shown.sort((a,b)=>tms(a)-tms(b));
@@ -560,7 +561,7 @@ const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 function pv(){const t=$('#anTx').value.trim();$('#anPv').innerHTML=t?('📢 '+esc(t).replace(/\*\*(.+?)\*\*/g,'<b style="font-weight:500;color:#FFD23A">$1</b>').replace(/★/g,'<span style="color:#F06FA6">★</span>')):'<span style="color:#8f88a3">(bar hidden)</span>'}
 $('#anTx').addEventListener('input',pv);
 window.anFill=function(j){if(document.activeElement===$('#anTx'))return;$('#anTx').value=(j&&j.announce!=null)?j.announce:DEF;pv()};
-async function save(t,msg){$('#anMsg').textContent='Saving…';try{await rpc('admin_set_announce',{p_text:t});$('#anMsg').textContent=msg}catch(e){$('#anMsg').textContent='Couldn’t save: '+e.message+' (run announce_setup.sql in Supabase first)'}}
+async function save(t,msg){$('#anMsg').textContent='Saving…';try{await window.__rpc('admin_set_announce',{p_text:t});$('#anMsg').textContent=msg}catch(e){$('#anMsg').textContent='Couldn’t save: '+e.message+' (run announce_setup.sql in Supabase first)'}}
 $('#anSave').addEventListener('click',()=>{const t=$('#anTx').value.trim();save(t,t?'Saved. Bar updated.':'Saved. Bar hidden.')});
 $('#anHide').addEventListener('click',()=>{$('#anTx').value='';pv();save('','Bar hidden.')});
 $('#anDef').addEventListener('click',()=>{$('#anTx').value=DEF;pv()});
