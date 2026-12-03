@@ -643,6 +643,7 @@ function play(T,s,t){const bar=s>>4,i=s&15,r=T.r[bar],bn=T.b[i];
  if(T.h&&!(i&1))noise(t,.03,.12,7500,'highpass',mu)}
 function tick(){if(!ctx||muted)return;if(ctx.state!=='running'){if(ctx.state==='interrupted')try{ctx.resume()}catch(_){}return}const k=trk();if(k!==cur){cur=k;step=0;nt=ctx.currentTime+.05}if(!k)return;const T=TR[k];while(nt<ctx.currentTime+.2){play(T,step,nt);nt+=60/T.bpm/4;step=(step+1)%64}}
 function sfx(n){if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime;switch(n){
+ case'hb':{const v=window.__hbV||.4,d=window.__hbD||.16;tone(t,150,55,.11,'triangle',v);tone(t,110,50,.09,'square',v*.35);noise(t,.07,v*.6,420,'lowpass');tone(t+d,130,50,.1,'triangle',v*.75);tone(t+d,95,45,.08,'square',v*.25);noise(t+d,.06,v*.45,380,'lowpass')}break;
  case'jump':tone(t,280,640,.14,'square',.2);break;
  case'dash':noise(t,.16,.35,1800);tone(t,420,140,.13,'sawtooth',.14);break;
  case'spray':if(t-lastSp<.05)return;lastSp=t;noise(t,.06,.22,3500,'highpass');break;
@@ -1109,11 +1110,12 @@ const _step=step;step=function(){
  if(!BB)return;const b=BB;
  if(state!=='play'){if(state!=='intro')return}
  if(b.st===0&&b.x+BX0<cam+VW-10){b.st=1;window.__bbLock=.75;b.tag=tagCanvas(window.__tag||(localStorage.getItem('poton_tag')),BX1-BX0,BY1-BY0);window.__bbMsg={s:'SPRAY YOUR TAG!',s2:'10 SECONDS',c:'#F06FA6',t:100,m:100}}
- if(b.st===1){b.tm++;
+ if(b.st===1){const k=Math.min(1,b.tm/TMAX);if(!(b.hbn>b.tm)){window.__hbV=.35+.6*k;window.__hbD=.17-.07*k;try{AU.sfx('hb')}catch(_){}b.hbn=b.tm+Math.round(56-36*k)}b.tm++;
   for(let i=shots.length-1;i>=0;i--){const s=shots[i],lx=s.x-b.x,ly=s.y-b.y;if(lx>BX0&&lx<BX1&&ly>BY0&&ly<BY1+22&&Math.abs(s.x-(P.x+9))<REACH){shots.splice(i,1);paint(lx,Math.min(ly,BY1-4));if(b.st!==1)break}}
   if(b.st===1&&(b.tm>=TMAX||b.x+BX1<cam+24))finishTag(0)}
  if(b.x+BW<cam-60)BB=null};
 const _eb=endBoss;endBoss=function(){_eb.apply(this,arguments);if(!BB)spawn()};
+window.__bbSpawn=()=>{if(!BB)spawn()};
 const _in=init;init=function(){BB=null;window.__bbMsg=null;window.__bbLock=0;return _in.apply(this,arguments)};
 window.__bbDraw=function(g){const b=BB;if(!b)return;
  if(BBI.complete&&BBI.naturalWidth)g.drawImage(BBI,b.x,b.y,BW,BH);
@@ -1123,7 +1125,7 @@ window.__bbDraw=function(g){const b=BB;if(!b)return;
  for(const p of b.sp){g.fillStyle=p.c;g.beginPath();g.arc(b.x+p.x,b.y+p.y,p.r,0,7);g.fill()}
  g.restore();
  };
-const _dr=draw;draw=function(){_dr();const M=window.__bbMsg;if(M&&M.t>0){M.t--;g.setTransform(HS,0,0,HS,0,0);g.save();const a=Math.min(1,M.t/20,(M.m-M.t)/8);g.globalAlpha=a;const sc=1+Math.max(0,(8-(M.m-M.t))/8)*.4;g.translate(VW/2,VH/2-24);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font='500 22px PixelF, monospace';g.lineWidth=6;g.strokeStyle='#14101f';g.strokeText(M.s,0,0);g.fillStyle=M.c;g.fillText(M.s,0,0);if(M.s2){g.font='500 13px PixelF, monospace';g.lineWidth=4;g.strokeText(M.s2,0,22);g.fillStyle='#fff';g.fillText(M.s2,0,22)}g.restore()}
+const _dr=draw;draw=function(){_dr();const M=window.__bbMsg;if(M&&M.t>0){M.t--;g.setTransform(HS,0,0,HS,0,0);g.save();const a=Math.min(1,M.t/20,(M.m-M.t)/8);g.globalAlpha=a;const sc=1+Math.max(0,(8-(M.m-M.t))/8)*.4;g.translate(VW/2,VH-62);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font='500 16px PixelF, monospace';g.lineWidth=5;g.strokeStyle='#14101f';g.strokeText(M.s,0,0);g.fillStyle=M.c;g.fillText(M.s,0,0);if(M.s2){g.font='500 10px PixelF, monospace';g.lineWidth=3.5;g.strokeText(M.s2,0,16);g.fillStyle='#fff';g.fillText(M.s2,0,16)}g.restore()}
  const b=BB;if(!b||b.st!==1)return;g.setTransform(HS,0,0,HS,0,0);
  const pr=prog(),bw=150,bx=(VW-bw)/2,by=VH-22,left=Math.max(0,Math.ceil((TMAX-b.tm)/60));
  g.save();g.lineWidth=1;g.fillStyle='rgba(20,16,31,.88)';g.fillRect(bx-4,by-12,bw+8,22);g.fillStyle='#F06FA6';g.fillRect(bx,by,bw*pr,6);g.strokeStyle='#fff';g.strokeRect(bx-.5,by-.5,bw+1,7);
@@ -1132,4 +1134,8 @@ const _dr=draw;draw=function(){_dr();const M=window.__bbMsg;if(M&&M.t>0){M.t--;g
 const _s2=step;step=function(){_s2();try{if(skipMode&&BO&&!BO.__half&&bossN===0){BO.hp=Math.ceil(BO.mx*.5);BO.__half=1}}catch(_){}};
 })();
 </script>
+<style id="noslide">html,body{overscroll-behavior:none!important;overflow:hidden!important}body{position:fixed!important;left:0;right:0;top:0;bottom:0}</style>
+<script>(function(){function scrollable(el){while(el&&el!==document.body){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1))return true;el=el.parentElement}return false}
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!scrollable(e.target))e.preventDefault()},{passive:false});
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});})();</script>
 </body></html>
