@@ -643,6 +643,7 @@ function play(T,s,t){const bar=s>>4,i=s&15,r=T.r[bar],bn=T.b[i];
  if(T.h&&!(i&1))noise(t,.03,.12,7500,'highpass',mu)}
 function tick(){if(!ctx||muted)return;if(ctx.state!=='running'){if(ctx.state==='interrupted')try{ctx.resume()}catch(_){}return}const k=trk();if(k!==cur){cur=k;step=0;nt=ctx.currentTime+.05}if(!k)return;const T=TR[k];while(nt<ctx.currentTime+.2){play(T,step,nt);nt+=60/T.bpm/4;step=(step+1)%64}}
 function sfx(n){if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime;switch(n){
+ case'press':tone(t,210,70,.075,'triangle',.4);tone(t,140,60,.06,'square',.08);noise(t,.025,.3,1100,'lowpass');break;
  case'hb':{const v=window.__hbV||.4,d=window.__hbD||.16;tone(t,150,55,.11,'triangle',v);tone(t,110,50,.09,'square',v*.35);noise(t,.07,v*.6,420,'lowpass');tone(t+d,130,50,.1,'triangle',v*.75);tone(t+d,95,45,.08,'square',v*.25);noise(t+d,.06,v*.45,380,'lowpass')}break;
  case'jump':tone(t,280,640,.14,'square',.2);break;
  case'dash':noise(t,.16,.35,1800);tone(t,420,140,.13,'sawtooth',.14);break;
@@ -1168,4 +1169,5 @@ function hit(it,p){return it.x+8>p.x-2&&it.x-8<p.x+p.w+2&&it.y+10>p.y-2&&it.y-10
 function fix(arr,from){for(let i=from;i<arr.length;i++){const it=arr[i];const free=y=>!plats.some(q=>q.y<200&&!q.inv&&hit({x:it.x,y},q));for(let k=0;k<6;k++){const p=plats.find(p=>p.y<200&&!p.inv&&hit(it,p));if(!p)break;const up=p.y-14,dn=p.y+32;it.y=(dn<=176&&free(dn)&&(Math.abs(dn-it.y)<Math.abs(up-it.y)||!free(up)))?dn:up}}}
 const _g=gen;gen=function(){const n=[cans.length,ups.length,fcs.length,hearts.length];const r=_g.apply(this,arguments);try{fix(cans,n[0]);fix(ups,n[1]);fix(fcs,n[2]);fix(hearts,n[3])}catch(_){}return r};
 })();</script>
+<script>(function(){['bj','bd','bs','bp'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('pointerdown',()=>{try{AU.sfx('press')}catch(_){}},{passive:true})})})();</script>
 </body></html>
